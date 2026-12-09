@@ -28,9 +28,7 @@ function parse(svg: string): Document {
 
 describe('scene composition', () => {
   it('nests each moon inside its planet group', () => {
-    const moonBody = parse(generateScene(PARAMS, 42)).querySelector(
-      '[data-role="moon-body"]',
-    );
+    const moonBody = parse(generateScene(PARAMS, 42)).querySelector('[data-role="moon-body"]');
 
     expect(moonBody?.closest('g[data-role="planet"]')).not.toBeNull();
   });
@@ -64,9 +62,7 @@ describe('scene composition', () => {
     // nested `g[data-role="moon"]`), so this is the real planet selection.
     const planets = [...document.querySelectorAll('g[data-role="planet"]')];
     const planetRefs = planets.map((element) =>
-      element
-        .querySelector(':scope > animateMotion > mpath')
-        ?.getAttribute('xlink:href'),
+      element.querySelector(':scope > animateMotion > mpath')?.getAttribute('xlink:href'),
     );
 
     // Cardinality before the loop: the assertions below must actually run,
@@ -87,8 +83,9 @@ describe('scene composition', () => {
   });
 
   it('associates every orbit with its zero-based planet index', () => {
-    const indices = [...parse(generateScene(PARAMS, 42)).querySelectorAll('path[data-role="orbit"]')]
-      .map((orbit) => orbit.getAttribute('data-planet-index'));
+    const indices = [
+      ...parse(generateScene(PARAMS, 42)).querySelectorAll('path[data-role="orbit"]'),
+    ].map((orbit) => orbit.getAttribute('data-planet-index'));
 
     expect(indices).toEqual(['0', '1']);
   });
@@ -98,9 +95,7 @@ describe('scene composition', () => {
       ...PARAMS,
       planets: PARAMS.planets.map((planet, index) => ({
         ...planet,
-        ring: index === 0
-          ? { type: 'Banded', sizePercent: 210, inclinationDegrees: 16 }
-          : false,
+        ring: index === 0 ? { type: 'Banded', sizePercent: 210, inclinationDegrees: 16 } : false,
       })),
       asteroidBelt: false,
     } as unknown as SceneParams;
@@ -112,10 +107,7 @@ describe('scene composition', () => {
 
   it('omits moon markup for a planet configured without one', () => {
     const document = parse(
-      generateScene(
-        { ...PARAMS, planets: [{ size: 10, distance: 100, moon: false }] },
-        42,
-      ),
+      generateScene({ ...PARAMS, planets: [{ size: 10, distance: 100, moon: false }] }, 42),
     );
 
     expect(document.querySelector('[data-role="moon-body"]')).toBeNull();

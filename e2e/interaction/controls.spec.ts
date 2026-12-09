@@ -1,5 +1,6 @@
 import { expect, test, type Download, type Locator, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
+import { encodeSceneHash } from '../../ts/app/share';
 
 /**
  * Task 3.6 (CTL-001, CTL-002): parameter controls drive the preview.
@@ -18,9 +19,7 @@ async function previewTimelineSeconds(page: Page): Promise<number> {
 }
 
 async function orbitPathData(page: Page, index: number): Promise<string> {
-  return (
-    (await page.locator('#preview [data-role="orbit"]').nth(index).getAttribute('d')) ?? ''
-  );
+  return (await page.locator('#preview [data-role="orbit"]').nth(index).getAttribute('d')) ?? '';
 }
 
 /** Set a control's value and dispatch the events a real edit would. */
@@ -47,15 +46,6 @@ async function expandPlanet(page: Page, index: number): Promise<void> {
   await expect(group).toHaveAttribute('open', '');
 }
 
-/** Expand every planet instrument, for tests that operate the whole set. */
-async function expandAllPlanets(page: Page): Promise<void> {
-  const count = await page.locator('#controls [data-planet]').count();
-
-  for (let index = 0; index < count; index += 1) {
-    await expandPlanet(page, index);
-  }
-}
-
 /**
  * Open a planet's editing dialog (CX-020), expanding the instrument first if
  * it is collapsed — the dialog's opener lives inside the instrument body, which
@@ -79,7 +69,9 @@ async function openPlanetDialog(page: Page, index: number): Promise<Locator> {
  * fails: the label sits over it and intercepts the pointer event.
  */
 async function selectPalette(page: Page, name: string): Promise<void> {
-  await page.locator(`[data-role="palette-group"] label[for="palette-${name.toLowerCase()}"]`).click();
+  await page
+    .locator(`[data-role="palette-group"] label[for="palette-${name.toLowerCase()}"]`)
+    .click();
   await expect(page.locator(`[data-control="palette"][value="${name}"]`)).toBeChecked();
 }
 
@@ -194,10 +186,7 @@ test.describe('orbital distance forms (CTL-002)', () => {
     const xs = numbers.filter((_, index) => index % 2 === 0);
     const ys = numbers.filter((_, index) => index % 2 === 1);
 
-    expect(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(
-      Math.max(...ys) - Math.min(...ys),
-      6,
-    );
+    expect(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(Math.max(...ys) - Math.min(...ys), 6);
   });
 
   test('four values produce independent extents', async ({ page }) => {
@@ -210,8 +199,7 @@ test.describe('orbital distance forms (CTL-002)', () => {
     await setValue(planet.locator('[data-control="orbitRight"]'), '67');
     await setValue(planet.locator('[data-control="orbitBottom"]'), '20');
 
-    const numbers =
-      (await orbitPathData(page, 0)).match(/-?\d+(\.\d+)?/g)?.map(Number) ?? [];
+    const numbers = (await orbitPathData(page, 0)).match(/-?\d+(\.\d+)?/g)?.map(Number) ?? [];
     const xs = numbers.filter((_, index) => index % 2 === 0);
     const ys = numbers.filter((_, index) => index % 2 === 1);
     const width = Math.max(...xs) - Math.min(...xs);
@@ -256,9 +244,7 @@ test.describe('planet composition (CTL-003)', () => {
 
     // The added planet now carries randomised parameters (product change), so
     // assert the values fall within their bounds rather than fixed defaults.
-    const size = Number(
-      await planets.nth(3).locator('[data-control="planetSize"]').inputValue(),
-    );
+    const size = Number(await planets.nth(3).locator('[data-control="planetSize"]').inputValue());
     const distance = Number(
       await planets.nth(3).locator('[data-control="planetDistance"]').inputValue(),
     );
@@ -305,7 +291,9 @@ test.describe('planet composition (CTL-003)', () => {
 });
 
 test.describe('moon configuration (CTL-004)', () => {
-  test('enabling a moon reveals its controls, uses the 15-second default, and renders it', async ({ page }) => {
+  test('enabling a moon reveals its controls, uses the 15-second default, and renders it', async ({
+    page,
+  }) => {
     const dialog = await openPlanetDialog(page, 0);
 
     // Planet 1 starts with no moon, so moon-specific controls must not be
@@ -322,7 +310,9 @@ test.describe('moon configuration (CTL-004)', () => {
     await expect(dialog.locator('[data-control="moonPeriod"]')).toHaveValue('15');
     await expect(page.locator('#preview [data-role="moon"]')).toHaveCount(2);
     await expect(
-      page.locator('#preview [data-role="planet"]').first()
+      page
+        .locator('#preview [data-role="planet"]')
+        .first()
         .locator(':scope > [data-role="moon"] > animateMotion'),
     ).toHaveAttribute('dur', '15s');
   });
@@ -357,10 +347,13 @@ test.describe('moon configuration (CTL-004)', () => {
     await expect(
       renderedPlanet.locator(':scope > [data-role="moon"] [data-role="moon-body"]'),
     ).toHaveAttribute('r', '15');
-    await expect(renderedPlanet.locator(':scope > [data-role="moon-orbit"]'))
-      .toHaveAttribute('d', /^M -60 0/);
-    await expect(renderedPlanet.locator(':scope > [data-role="moon"] > animateMotion'))
-      .toHaveAttribute('dur', '30s');
+    await expect(renderedPlanet.locator(':scope > [data-role="moon-orbit"]')).toHaveAttribute(
+      'd',
+      /^M -60 0/,
+    );
+    await expect(
+      renderedPlanet.locator(':scope > [data-role="moon"] > animateMotion'),
+    ).toHaveAttribute('dur', '30s');
   });
 });
 
@@ -417,8 +410,10 @@ test.describe('asteroid belt configuration (CTL-011)', () => {
   /** Rock count under the baked serialization: silhouette subpaths (GEN-026). */
   const bakedRockCount = (page: Page): Promise<number> =>
     page.evaluate(() =>
-      [...document.querySelectorAll('#preview [data-role="asteroid-silhouettes"]')]
-        .reduce((sum, path) => sum + ((path.getAttribute('d') ?? '').split('M').length - 1), 0),
+      [...document.querySelectorAll('#preview [data-role="asteroid-silhouettes"]')].reduce(
+        (sum, path) => sum + ((path.getAttribute('d') ?? '').split('M').length - 1),
+        0,
+      ),
     );
 
   test('opens enabled with the default configuration', async ({ page }) => {
@@ -554,7 +549,8 @@ test.describe('active orbit emphasis (CX-016, UI-009)', () => {
           document.querySelector('[data-role="orbit-emphasis"]')!.getBoundingClientRect(),
         ),
         orbit: snap(
-          document.querySelector('#preview [data-role="orbit"][data-planet-index="0"]')!
+          document
+            .querySelector('#preview [data-role="orbit"][data-planet-index="0"]')!
             .getBoundingClientRect(),
         ),
         path: snap(
@@ -644,7 +640,10 @@ test.describe('active orbit emphasis (CX-016, UI-009)', () => {
     await expandPlanet(page, 1);
     await page.locator('#controls [data-planet]').nth(1).hover();
 
-    const expected = await page.locator('#preview [data-role="moon-orbit"]').first().getAttribute('d');
+    const expected = await page
+      .locator('#preview [data-role="moon-orbit"]')
+      .first()
+      .getAttribute('d');
 
     await expect(page.locator('[data-role="active-moon-orbit-path"]')).toHaveAttribute(
       'd',
@@ -662,7 +661,9 @@ test.describe('active orbit emphasis (CX-016, UI-009)', () => {
     expect(hasMoonOrbit).toBe(false);
   });
 
-  test('keyboard focus on an editable control emphasizes body and moon orbit (CX-018)', async ({ page }) => {
+  test('keyboard focus on an editable control emphasizes body and moon orbit (CX-018)', async ({
+    page,
+  }) => {
     const dialog = await openPlanetDialog(page, 1);
     await dialog.locator('[data-control="planetSize"]').focus();
 
@@ -673,7 +674,9 @@ test.describe('active orbit emphasis (CX-016, UI-009)', () => {
     await expect(page.locator('[data-role="active-moon-orbit-path"]')).toHaveAttribute('d', /.+/);
   });
 
-  test('toggling an accordion does not lock the emphasis to that planet (CX-018)', async ({ page }) => {
+  test('toggling an accordion does not lock the emphasis to that planet (CX-018)', async ({
+    page,
+  }) => {
     const planet0 = page.locator('#controls [data-planet]').first();
     const planet1 = page.locator('#controls [data-planet]').nth(1);
 
@@ -693,7 +696,9 @@ test.describe('active orbit emphasis (CX-016, UI-009)', () => {
 });
 
 test.describe('palette selection (CTL-005, CX-011)', () => {
-  test('offers Random plus the six preserved palettes, with Random selected by default', async ({ page }) => {
+  test('offers Random plus the six preserved palettes, with Random selected by default', async ({
+    page,
+  }) => {
     const options = page.locator('[data-control="palette"]');
 
     // The palette is a swatch radio group rather than a select (CX-011, D-207):
@@ -715,9 +720,7 @@ test.describe('palette selection (CTL-005, CX-011)', () => {
     // Random selection is still deterministic for a given seed and must
     // resolve to one of the six real scene palettes, never a literal label.
     const description = await page.locator('#preview desc').textContent();
-    expect(description).toMatch(
-      /Aurora|Ember|Abissal|Amethyst|Verdant|Mono/,
-    );
+    expect(description).toMatch(/Aurora|Ember|Abissal|Amethyst|Verdant|Mono/);
   });
 
   test('every palette option previews its colours', async ({ page }) => {
@@ -734,7 +737,9 @@ test.describe('palette selection (CTL-005, CX-011)', () => {
     expect(chipCounts.every((count) => count > 0)).toBe(true);
   });
 
-  test('applies a selected named palette and retains it when another parameter changes', async ({ page }) => {
+  test('applies a selected named palette and retains it when another parameter changes', async ({
+    page,
+  }) => {
     const selected = page.locator('[data-control="palette"]:checked');
     const description = page.locator('#preview desc');
 
@@ -820,7 +825,9 @@ test.describe('generator-owned values (CTL-009)', () => {
             const elements = [...node.querySelectorAll(`[data-role^="${role}"]`)];
             return `${role}:${elements.length}:${elements
               .slice(0, 5)
-              .map((element) => element.getAttribute('transform') ?? element.getAttribute('d') ?? '')
+              .map(
+                (element) => element.getAttribute('transform') ?? element.getAttribute('d') ?? '',
+              )
               .join(',')}`;
           })
           .join('|');
@@ -880,7 +887,9 @@ test.describe('SVG download (EXP-001, EXP-002)', () => {
 });
 
 test.describe('static client-side operation (QLT-008)', () => {
-  test('generates, previews, and downloads without generation or export requests', async ({ page }) => {
+  test('generates, previews, and downloads without generation or export requests', async ({
+    page,
+  }) => {
     const requests: string[] = [];
     page.on('request', (request) => requests.push(request.url()));
 
@@ -915,7 +924,8 @@ test.describe('invalid input (CTL-007)', () => {
       .poll(() => previewTimelineSeconds(page), {
         intervals: [120, 180, 240, 320],
         timeout: 2_500,
-        message: 'preview timeline never advanced far enough to prove the rejection check is meaningful',
+        message:
+          'preview timeline never advanced far enough to prove the rejection check is meaningful',
       })
       .toBeGreaterThan(1);
 
@@ -950,5 +960,97 @@ test.describe('invalid input (CTL-007)', () => {
     await setValue(control, '1200');
     await expect(page.locator('[data-role="errors"] li')).toHaveCount(0);
     expect(await viewBox(page)).toContain('1205');
+  });
+});
+
+test.describe('proportional belt errors, live summaries, presets, and share links', () => {
+  test('out-of-range asteroidCentre and asteroidThickness set aria-invalid and populate inline errors', async ({
+    page,
+  }) => {
+    await page.locator('[data-role="asteroid-belt-group"] .belt-chevron').click();
+
+    const centre = page.locator('[data-control="asteroidCentre"]');
+    const thickness = page.locator('[data-control="asteroidThickness"]');
+
+    await setValue(centre, '111');
+    await expect(centre).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator('#asteroid-centre-error')).toContainText('20 to 110');
+
+    await setValue(thickness, '99');
+    await expect(thickness).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator('#asteroid-thickness-error')).toContainText('1 to 40');
+  });
+
+  test('editing belt count/distance and ring size updates derived summaries live', async ({
+    page,
+  }) => {
+    await page.locator('[data-role="asteroid-belt-group"] .belt-chevron').click();
+    await setValue(page.locator('[data-control="asteroidCount"]'), '220');
+    await setValue(page.locator('[data-control="asteroidCentre"]'), '75');
+
+    const beltSummary = page.locator('[data-role="belt-summary"]');
+    await expect(beltSummary).toContainText('220 rocks');
+    await expect(beltSummary).toContainText('75% out');
+
+    const dialog = await openPlanetDialog(page, 1);
+    await dialog.locator('.authored-group summary').click();
+    await setValue(dialog.locator('[data-control="ringSize"]'), '245');
+
+    await expect(dialog.locator('[data-role="ring-summary"]')).toContainText('245%');
+  });
+
+  test('selecting a scene preset updates the preview and Reset restores defaults', async ({
+    page,
+  }) => {
+    const initialPreview = await page.locator('#preview').innerHTML();
+    const scenePreset = page.locator('[data-preset="scene"]');
+
+    await scenePreset.selectOption('ember-red-giant');
+
+    await expect(scenePreset).toHaveValue('ember-red-giant');
+    await expect(page.locator('[data-control="sunType"]')).toHaveValue('RedGiant');
+    await expect(page.locator('#preview desc')).toContainText('Ember');
+    expect(await page.locator('#preview').innerHTML()).not.toBe(initialPreview);
+
+    await page.locator('[data-action="reset-scene"]').click();
+
+    await expect(scenePreset).toHaveValue('default');
+    await expect(page.locator('[data-control="sunType"]')).toHaveValue('YellowDwarf');
+    expect(await page.locator('#preview').innerHTML()).toBe(initialPreview);
+  });
+
+  test('navigating to a #scene= hash loads the encoded scene deterministically', async ({
+    page,
+  }) => {
+    const hash = encodeSceneHash({
+      canvasWidth: '1500',
+      canvasHeight: '1000',
+      palette: 'Amethyst',
+      sunType: 'WhiteDwarf',
+      planets: [
+        {
+          size: '8',
+          distance: { mode: 'scalar', value: '52' },
+          moon: false,
+          ring: false,
+        },
+      ],
+      asteroidBelt: false,
+    });
+
+    await page.goto(`/${hash}`);
+    await expect(page.locator('#preview svg')).toBeVisible();
+
+    await expect(page.locator('[data-control="canvasWidth"]')).toHaveValue('1500');
+    await expect(page.locator('[data-control="sunType"]')).toHaveValue('WhiteDwarf');
+    await expect(page.locator('[data-control="palette"]:checked')).toHaveValue('Amethyst');
+    await expect(page.locator('#controls [data-planet]')).toHaveCount(1);
+    await expect(page.locator('[data-control="beltEnabled"]')).not.toBeChecked();
+    expect(await viewBox(page)).toContain('1505 1005');
+
+    const firstRender = await page.locator('#preview').innerHTML();
+    await page.reload();
+    await expect(page.locator('#preview svg')).toBeVisible();
+    expect(await page.locator('#preview').innerHTML()).toBe(firstRender);
   });
 });

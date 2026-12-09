@@ -40,8 +40,10 @@ const ENGINE_LIMITS = {
 } as const;
 const NORMALIZED_STAR_SYMBOL_ID = 'star-equivalence-probe';
 
-const CIRCLE_STAR = /<circle data-role="star" cx="([^"]+)" cy="([^"]+)" r="([^"]+)" fill="([^"]+)" opacity="([^"]+)"\/>/g;
-const USE_STAR = /<use data-role="star" href="#([^"]+)" fill="([^"]+)" opacity="([^"]+)" transform="translate\(([^ )]+) ([^ )]+)\) scale\(([^)]+)\)"\/>/g;
+const CIRCLE_STAR =
+  /<circle data-role="star" cx="([^"]+)" cy="([^"]+)" r="([^"]+)" fill="([^"]+)" opacity="([^"]+)"\/>/g;
+const USE_STAR =
+  /<use data-role="star" href="#([^"]+)" fill="([^"]+)" opacity="([^"]+)" transform="translate\(([^ )]+) ([^ )]+)\) scale\(([^)]+)\)"\/>/g;
 
 type Star = {
   raw: string;
@@ -97,7 +99,9 @@ function freezeTimeline(svg: string): string {
     .replace(/<mpath[^>]*\/>/g, '');
 
   if (frozen === svg) {
-    throw new Error('freezeTimeline removed no animation elements: harness no longer measures a frozen frame');
+    throw new Error(
+      'freezeTimeline removed no animation elements: harness no longer measures a frozen frame',
+    );
   }
 
   if (/<animate|<mpath/.test(frozen)) {
@@ -296,8 +300,14 @@ test.describe('starfield rendering tolerance (QLT-011)', () => {
       description: report(`${testInfo.project.name} self-control`, selfControl),
     });
 
-    expect(selfControl.changedPixels, report(`${testInfo.project.name} self-control`, selfControl)).toBe(0);
-    expect(selfControl.maxChannelDelta, report(`${testInfo.project.name} self-control`, selfControl)).toBe(0);
+    expect(
+      selfControl.changedPixels,
+      report(`${testInfo.project.name} self-control`, selfControl),
+    ).toBe(0);
+    expect(
+      selfControl.maxChannelDelta,
+      report(`${testInfo.project.name} self-control`, selfControl),
+    ).toBe(0);
   });
 
   test('adopted circle-per-star output stays within the measured tolerance', async ({

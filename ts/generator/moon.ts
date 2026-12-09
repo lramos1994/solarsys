@@ -1,5 +1,6 @@
 import { rgba } from './color';
 import type { IdGenerator } from './ids';
+import { round } from './math';
 import { BEZIER_CONSTANT } from './orbit';
 import { moonColors, type Palette } from './palette';
 import type { Prng } from './prng';
@@ -22,10 +23,6 @@ export interface MoonOptions {
   random: Prng;
   /** Internal debug mode: exposes the otherwise invisible moon orbit. */
   debug?: boolean;
-}
-
-function round(value: number): number {
-  return Math.round(value * 100) / 100;
 }
 
 /**
@@ -66,13 +63,11 @@ export function renderMoon(options: MoonOptions): MoonRenderResult {
   const orbitId = ids.next('moon-orbit');
   const clipId = ids.next('moon-clip');
   const bodyId = ids.next('moon-body-group');
-  const offset = round(period * (random.next() * 100) / 100);
+  const offset = round((period * (random.next() * 100)) / 100);
 
   // The moon orbit is a motion path, invisible in normal mode; debug exposes
   // it so the geometry can be inspected (GEN-015).
-  const orbitStroke = debug
-    ? `stroke="lightgrey" stroke-width="0.5"`
-    : `stroke="none"`;
+  const orbitStroke = debug ? `stroke="lightgrey" stroke-width="0.5"` : `stroke="none"`;
 
   const markup =
     `<path data-role="moon-orbit" id="${orbitId}" fill="none" ${orbitStroke}` +

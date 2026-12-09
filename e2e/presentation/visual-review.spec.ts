@@ -7,7 +7,13 @@ const VIEWPORTS = {
   wide: { width: 1440, height: 900 },
 } as const;
 
-const STATES = ['initial', 'dense-valid', 'validation-error', 'reduced-motion', 'dialog-open'] as const;
+const STATES = [
+  'initial',
+  'dense-valid',
+  'validation-error',
+  'reduced-motion',
+  'dialog-open',
+] as const;
 
 type ReviewState = (typeof STATES)[number];
 
@@ -95,7 +101,9 @@ async function prepareState(page: Page, state: ReviewState): Promise<boolean> {
     await expect(page.locator('[data-role="planet-dialog"][data-index="1"]')).toBeVisible();
   }
 
-  return state !== 'validation-error' || (await page.locator('#preview').innerHTML()) === initialPreview;
+  return (
+    state !== 'validation-error' || (await page.locator('#preview').innerHTML()) === initialPreview
+  );
 }
 
 async function openPlanetDialog(page: Page, index: number): Promise<void> {
@@ -150,7 +158,9 @@ async function beltMaterialEvidence(page: Page): Promise<BeltEvidence> {
     const select = document.querySelector<HTMLSelectElement>('[data-control="beltType"]');
     const belt = document.querySelector<SVGGElement>('#preview [data-role="asteroid-belt"]');
     // Baked form (GEN-026): rocks are silhouette subpaths in opacity clusters.
-    const clusters = [...document.querySelectorAll<SVGGElement>('#preview [data-role="asteroid-cluster"]')];
+    const clusters = [
+      ...document.querySelectorAll<SVGGElement>('#preview [data-role="asteroid-cluster"]'),
+    ];
 
     if (select === null) {
       throw new Error('Cannot inspect belt detail: the belt type control is missing.');
@@ -178,8 +188,8 @@ async function beltMaterialEvidence(page: Page): Promise<BeltEvidence> {
     }
 
     const first = clusters[0]!;
-    const toneOrder = [...first.children].map((node) =>
-      node.getAttribute('data-role') ?? node.tagName,
+    const toneOrder = [...first.children].map(
+      (node) => node.getAttribute('data-role') ?? node.tagName,
     );
     const silhouettes = first.querySelector<SVGPathElement>('[data-role="asteroid-silhouettes"]');
     const highlights = first.querySelector<SVGPathElement>('[data-role="asteroid-highlights"]');
@@ -237,7 +247,9 @@ type RingEvidence = {
 
 async function ringLayeringEvidence(page: Page, expectedType: RingType): Promise<RingEvidence> {
   return page.evaluate((type) => {
-    const dialog = document.querySelector<HTMLElement>('[data-role="planet-dialog"][data-index="1"]');
+    const dialog = document.querySelector<HTMLElement>(
+      '[data-role="planet-dialog"][data-index="1"]',
+    );
 
     if (dialog === null) {
       throw new Error('Cannot inspect ring detail: the planet 2 dialog is missing.');
@@ -253,8 +265,9 @@ async function ringLayeringEvidence(page: Page, expectedType: RingType): Promise
       throw new Error(`Cannot inspect ring detail: expected ${type} but found ${select.value}.`);
     }
 
-    const bodyGroup = [...document.querySelectorAll<SVGGElement>('#preview g[data-role="planet"] > g')]
-      .find((group) => group.querySelector('[data-role="ring-back"]') !== null);
+    const bodyGroup = [
+      ...document.querySelectorAll<SVGGElement>('#preview g[data-role="planet"] > g'),
+    ].find((group) => group.querySelector('[data-role="ring-back"]') !== null);
 
     if (bodyGroup === undefined) {
       throw new Error('Cannot inspect ring detail: no rendered ringed planet was found.');
@@ -286,8 +299,8 @@ async function ringLayeringEvidence(page: Page, expectedType: RingType): Promise
       a.y < b.y + b.height &&
       a.y + a.height > b.y;
 
-    const order = Array.from(bodyGroup.children).map((node) =>
-      node.getAttribute('data-role') ?? node.tagName,
+    const order = Array.from(bodyGroup.children).map(
+      (node) => node.getAttribute('data-role') ?? node.tagName,
     );
     // A particulate layer is serialized as a path on both ring halves, while
     // the ordinary back layers are ellipses. Count the shared semantic hook,
@@ -316,7 +329,9 @@ async function ringLayeringEvidence(page: Page, expectedType: RingType): Promise
     }
 
     if (!intersects(backBox, bodyBox) || !intersects(frontBox, bodyBox)) {
-      throw new Error('Cannot inspect ring detail: the ring pieces no longer overlap the planet body.');
+      throw new Error(
+        'Cannot inspect ring detail: the ring pieces no longer overlap the planet body.',
+      );
     }
 
     return {
@@ -347,7 +362,6 @@ async function writeEvidenceArtifacts(
   });
 }
 
-
 test.describe('material layering evidence (QLT-009)', () => {
   test('belt material stays layered at default scale', async ({ page }, testInfo: TestInfo) => {
     await page.setViewportSize(VIEWPORTS.wide);
@@ -356,7 +370,16 @@ test.describe('material layering evidence (QLT-009)', () => {
 
     await openBeltDetails(page);
     const beltSelect = page.locator('[data-role="asteroid-belt-group"] [data-control="beltType"]');
-    const beltEvidenceByType: Array<BeltEvidence & { type: BeltType; contrasts: { silhouetteHighlight: number; silhouetteShadow: number; highlightShadow: number } }> = [];
+    const beltEvidenceByType: Array<
+      BeltEvidence & {
+        type: BeltType;
+        contrasts: {
+          silhouetteHighlight: number;
+          silhouetteShadow: number;
+          highlightShadow: number;
+        };
+      }
+    > = [];
 
     for (const type of BELT_TYPES) {
       await beltSelect.selectOption(type);
@@ -365,7 +388,11 @@ test.describe('material layering evidence (QLT-009)', () => {
       expect(evidence.selectedType).toBe(type);
       expect(evidence.asteroidCount).toBeGreaterThan(0);
       expect(evidence.clusterCount).toBeGreaterThan(0);
-      expect(evidence.toneOrder).toEqual(['asteroid-silhouettes', 'asteroid-highlights', 'asteroid-shadows']);
+      expect(evidence.toneOrder).toEqual([
+        'asteroid-silhouettes',
+        'asteroid-highlights',
+        'asteroid-shadows',
+      ]);
 
       const silhouetteHighlight = channelContrast(evidence.silhouetteFill, evidence.highlightFill);
       const silhouetteShadow = channelContrast(evidence.silhouetteFill, evidence.shadowFill);
@@ -385,8 +412,13 @@ test.describe('material layering evidence (QLT-009)', () => {
       ).toBeGreaterThan(0);
 
       for (const body of evidence.sampleBodies) {
-        expect(body.width, `${type} asteroid body width: ${JSON.stringify(body)}`).toBeGreaterThan(0);
-        expect(body.height, `${type} asteroid body height: ${JSON.stringify(body)}`).toBeGreaterThan(0);
+        expect(body.width, `${type} asteroid body width: ${JSON.stringify(body)}`).toBeGreaterThan(
+          0,
+        );
+        expect(
+          body.height,
+          `${type} asteroid body height: ${JSON.stringify(body)}`,
+        ).toBeGreaterThan(0);
       }
 
       beltEvidenceByType.push({
@@ -426,7 +458,9 @@ test.describe('material layering evidence (QLT-009)', () => {
 
     await openPlanetDialog(page, 1);
     await openRingDetails(page, 1);
-    const ringSelect = page.locator('[data-role="planet-dialog"][data-index="1"] [data-control="ringType"]');
+    const ringSelect = page.locator(
+      '[data-role="planet-dialog"][data-index="1"] [data-control="ringType"]',
+    );
     const ringEvidenceByType: Array<RingEvidence & { type: RingType }> = [];
 
     for (const type of RING_TYPES) {
@@ -469,62 +503,70 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
           : page.locator('[data-control="canvasWidth"]');
       await focusTarget.focus();
 
-      const evidence = await page.evaluate(({ expectedWidth, stateName }) => {
-        const box = (selector: string): { x: number; y: number; width: number; height: number } | null => {
-          const rect = document.querySelector<HTMLElement>(selector)?.getBoundingClientRect();
+      const evidence = await page.evaluate(
+        ({ expectedWidth, stateName }) => {
+          const box = (
+            selector: string,
+          ): { x: number; y: number; width: number; height: number } | null => {
+            const rect = document.querySelector<HTMLElement>(selector)?.getBoundingClientRect();
 
-          return rect === undefined
-            ? null
-            : { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
-        };
-        const controls = [...document.querySelectorAll<HTMLElement>('[data-control]')];
-        const scene = document.querySelector<SVGSVGElement>('#preview > svg');
-        const focused = document.activeElement instanceof HTMLElement
-          ? getComputedStyle(document.activeElement)
-          : null;
+            return rect === undefined
+              ? null
+              : { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+          };
+          const controls = [...document.querySelectorAll<HTMLElement>('[data-control]')];
+          const scene = document.querySelector<SVGSVGElement>('#preview > svg');
+          const focused =
+            document.activeElement instanceof HTMLElement
+              ? getComputedStyle(document.activeElement)
+              : null;
 
-        return {
-          viewportWidth: innerWidth,
-          viewportHeight: innerHeight,
-          expectedWidth,
-          state: stateName,
-          desktopMediaMatches: matchMedia('(min-width: 720px)').matches,
-          sceneComputedWidth: scene === null ? null : getComputedStyle(scene).width,
-          horizontalOverflow: document.documentElement.scrollWidth - innerWidth,
-          stage: box('[data-role="instrument-stage"]'),
-          controls: box('[data-role="instrument-controls"]'),
-          actions: box('[data-role="instrument-actions"]'),
-          preview: box('#preview'),
-          dialog: box('[data-role="planet-dialog"][open]'),
-          previewVisible: box('#preview svg') !== null,
-          actionsVisible: box('[data-role="instrument-actions"]') !== null,
-          telemetryVisible: box('[data-role="scene-telemetry"]') !== null,
-          planetCount: document.querySelectorAll('[data-role="planet-instrument"]').length,
-          invalidCount: document.querySelectorAll('[aria-invalid="true"]').length,
-          allControlsLabelled: controls.every((control) => {
-            const id = control.id;
-            return id !== '' && document.querySelector(`label[for="${CSS.escape(id)}"]`) !== null;
-          }),
-          inlineErrorsAssociated: [...document.querySelectorAll<HTMLElement>('[aria-invalid="true"]')]
-            .every((control) => {
+          return {
+            viewportWidth: innerWidth,
+            viewportHeight: innerHeight,
+            expectedWidth,
+            state: stateName,
+            desktopMediaMatches: matchMedia('(min-width: 720px)').matches,
+            sceneComputedWidth: scene === null ? null : getComputedStyle(scene).width,
+            horizontalOverflow: document.documentElement.scrollWidth - innerWidth,
+            stage: box('[data-role="instrument-stage"]'),
+            controls: box('[data-role="instrument-controls"]'),
+            actions: box('[data-role="instrument-actions"]'),
+            preview: box('#preview'),
+            dialog: box('[data-role="planet-dialog"][open]'),
+            previewVisible: box('#preview svg') !== null,
+            actionsVisible: box('[data-role="instrument-actions"]') !== null,
+            telemetryVisible: box('[data-role="scene-telemetry"]') !== null,
+            planetCount: document.querySelectorAll('[data-role="planet-instrument"]').length,
+            invalidCount: document.querySelectorAll('[aria-invalid="true"]').length,
+            allControlsLabelled: controls.every((control) => {
+              const id = control.id;
+              return id !== '' && document.querySelector(`label[for="${CSS.escape(id)}"]`) !== null;
+            }),
+            inlineErrorsAssociated: [
+              ...document.querySelectorAll<HTMLElement>('[aria-invalid="true"]'),
+            ].every((control) => {
               const id = control.getAttribute('aria-describedby');
               return id !== null && document.getElementById(id)?.textContent?.trim() !== '';
             }),
-          focus: focused === null
-            ? null
-            : {
-                outlineStyle: focused.outlineStyle,
-                outlineWidth: focused.outlineWidth,
-                outlineColor: focused.outlineColor,
-              },
-          reducedNoticeVisible: !document.querySelector<HTMLElement>(
-            '[data-role="reduced-motion-notice"]',
-          )?.hidden,
-          transitionDuration: getComputedStyle(
-            document.querySelector<HTMLElement>('[data-action="toggle-playback"]')!,
-          ).transitionDuration,
-        };
-      }, { expectedWidth: viewport.width, stateName: state });
+            focus:
+              focused === null
+                ? null
+                : {
+                    outlineStyle: focused.outlineStyle,
+                    outlineWidth: focused.outlineWidth,
+                    outlineColor: focused.outlineColor,
+                  },
+            reducedNoticeVisible: !document.querySelector<HTMLElement>(
+              '[data-role="reduced-motion-notice"]',
+            )?.hidden,
+            transitionDuration: getComputedStyle(
+              document.querySelector<HTMLElement>('[data-action="toggle-playback"]')!,
+            ).transitionDuration,
+          };
+        },
+        { expectedWidth: viewport.width, stateName: state },
+      );
 
       expect(evidence.viewportWidth).toBe(viewport.width);
       expect(evidence.horizontalOverflow).toBeLessThanOrEqual(1);
@@ -572,9 +614,7 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
         expect(evidence.dialog, JSON.stringify(evidence.dialog)).not.toBeNull();
         expect(evidence.dialog!.x).toBeGreaterThanOrEqual(0);
         expect(evidence.dialog!.y).toBeGreaterThanOrEqual(0);
-        expect(evidence.dialog!.x + evidence.dialog!.width).toBeLessThanOrEqual(
-          viewport.width + 1,
-        );
+        expect(evidence.dialog!.x + evidence.dialog!.width).toBeLessThanOrEqual(viewport.width + 1);
         expect(evidence.dialog!.y + evidence.dialog!.height).toBeLessThanOrEqual(
           viewport.height + 1,
         );

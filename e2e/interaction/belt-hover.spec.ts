@@ -18,8 +18,7 @@ test.beforeEach(async ({ page }) => {
 
 const bandInner = (page: Page) => page.locator('[data-role="belt-band-inner"]');
 const bandOuter = (page: Page) => page.locator('[data-role="belt-band-outer"]');
-const beltRow = (page: Page) =>
-  page.locator('[data-role="asteroid-belt-group"] .belt-row');
+const beltRow = (page: Page) => page.locator('[data-role="asteroid-belt-group"] .belt-row');
 
 /** True while the band ellipses carry their radii (i.e. the band is drawn). */
 async function bandShown(page: Page): Promise<boolean> {
@@ -70,8 +69,8 @@ test.describe('belt band emphasis (CX-019)', () => {
     await beltRow(page).hover();
     expect(await bandShown(page)).toBe(true);
 
-    const pointerEvents = await bandInner(page).evaluate((node) =>
-      getComputedStyle(node).pointerEvents,
+    const pointerEvents = await bandInner(page).evaluate(
+      (node) => getComputedStyle(node).pointerEvents,
     );
     expect(pointerEvents).toBe('none');
   });

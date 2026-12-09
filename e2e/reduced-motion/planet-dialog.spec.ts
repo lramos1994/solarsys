@@ -86,7 +86,9 @@ test.describe('dialog preview under reduced motion', () => {
     ).toBeLessThan(1);
   });
 
-  test('the preview is paused alongside the main scene and the notice explains why', async ({ page }) => {
+  test('the preview is paused alongside the main scene and the notice explains why', async ({
+    page,
+  }) => {
     await expect(page.locator('[data-role="reduced-motion-notice"]')).toBeVisible();
     await expect(page.locator('[data-action="toggle-playback"]')).toHaveAttribute(
       'aria-pressed',

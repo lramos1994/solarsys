@@ -1,14 +1,8 @@
-import { RING_TYPES, type RingType } from '../generator/ring';
+import { RING_TYPES } from '../generator/ring';
 import { PALETTE_NAMES, paletteByName, type PaletteName } from '../generator/palette';
 import { SUN_TYPES, type SunType } from '../generator/bodies';
 import { icon } from './icons';
-import {
-  BELT_TYPES,
-  BOUNDS,
-  DEFAULT_BELT_TYPE,
-  stepOf,
-  type BoundedField,
-} from './validation';
+import { BELT_TYPES, BOUNDS, DEFAULT_BELT_TYPE, stepOf, type BoundedField } from './validation';
 import {
   DEFAULT_SUN_SELECTION,
   RANDOM_PALETTE,
@@ -142,7 +136,8 @@ export function randomPlanet(): RawPlanetInput {
     Math.random() < 0.5
       ? false
       : {
-          type: RING_TYPES[Math.floor(Math.random() * RING_TYPES.length)] ?? DEFAULT_RING_CONFIG.type,
+          type:
+            RING_TYPES[Math.floor(Math.random() * RING_TYPES.length)] ?? DEFAULT_RING_CONFIG.type,
           sizePercent: randomBounded('ringSize'),
           inclinationDegrees: randomBounded('ringInclination'),
         };
@@ -204,9 +199,7 @@ const CONTROL_BOUNDS: Record<string, BoundedField> = {
 
 /** Which preset, if any, the current dimensions correspond to (CX-010). */
 export function presetFor(width: string, height: string): string {
-  const match = CANVAS_PRESETS.find(
-    (preset) => preset.width === width && preset.height === height,
-  );
+  const match = CANVAS_PRESETS.find((preset) => preset.width === width && preset.height === height);
 
   return match === undefined ? CUSTOM_PRESET : match.id;
 }
@@ -225,7 +218,7 @@ function escapeAttribute(value: string): string {
  * min–max extent range so the summary reads as a description rather than a
  * bare comma-joined list of four numbers (CX-021, RB-025).
  */
-function distanceText(distance: RawPlanetInput['distance']): string {
+export function distanceText(distance: RawPlanetInput['distance']): string {
   if (typeof distance === 'string') {
     return distance;
   }
@@ -234,11 +227,37 @@ function distanceText(distance: RawPlanetInput['distance']): string {
     return distance.value;
   }
 
-  const extents = [distance.left, distance.top, distance.right, distance.bottom].map(Number);
+  const rawExtents = [distance.left, distance.top, distance.right, distance.bottom];
+  const extents = rawExtents.map((raw) => (raw.trim() === '' ? Number.NaN : Number(raw)));
+
+  if (extents.some((n) => !Number.isFinite(n))) {
+    return '—';
+  }
+
   const min = Math.min(...extents);
   const max = Math.max(...extents);
 
   return `${min}–${max}`;
+}
+
+/** Compact summary text for a planet's ring disclosure. */
+export function ringSummaryText(ring: RawPlanetInput['ring']): string {
+  if (ring === false || ring === undefined) {
+    return '';
+  }
+
+  return `${ring.type} · ${ring.sizePercent}%`;
+}
+
+/** Compact summary text for the scene-level asteroid belt row (CX-022). */
+export function beltSummaryText(belt: RawSceneControls['asteroidBelt']): string {
+  if (belt === false || belt === undefined) {
+    return 'off';
+  }
+
+  const type = belt.type ?? DEFAULT_BELT_TYPE;
+
+  return `${type} belt · ${belt.count} rocks · ${belt.centrePercent}% out · ${belt.thicknessPercent}% thick`;
 }
 
 interface FieldOptions {
@@ -280,19 +299,17 @@ function field(
     .filter((name) => name !== '')
     .join(' ');
   const reference = options.reference;
-  const describedBy = reference === undefined
-    ? `${id}-error`
-    : `${id}-unit ${id}-error`;
+  const describedBy = reference === undefined ? `${id}-error` : `${id}-unit ${id}-error`;
   // The unit belongs in the accessible name too: a screen-reader user editing
   // "Distance" must hear that it is a percentage, not a pixel count.
-  const accessibleName = options.ariaLabel === undefined
-    ? undefined
-    : reference === undefined
-      ? options.ariaLabel
-      : `${options.ariaLabel} in percent`;
-  const ariaLabel = accessibleName === undefined
-    ? ''
-    : ` aria-label="${escapeAttribute(accessibleName)}"`;
+  const accessibleName =
+    options.ariaLabel === undefined
+      ? undefined
+      : reference === undefined
+        ? options.ariaLabel
+        : `${options.ariaLabel} in percent`;
+  const ariaLabel =
+    accessibleName === undefined ? '' : ` aria-label="${escapeAttribute(accessibleName)}"`;
 
   let numeric: string;
   let range = '';
@@ -316,10 +333,11 @@ function field(
       ` value="${escapeAttribute(value)}"${ariaLabel} aria-describedby="${describedBy}"/>`;
   }
 
-  const unit = reference === undefined
-    ? ''
-    : `<span id="${id}-unit" class="field-unit" data-reference="${reference}"` +
-      ` title="${escapeAttribute(REFERENCE_TEXT[reference])}">%</span>`;
+  const unit =
+    reference === undefined
+      ? ''
+      : `<span id="${id}-unit" class="field-unit" data-reference="${reference}"` +
+        ` title="${escapeAttribute(REFERENCE_TEXT[reference])}">%</span>`;
 
   return (
     `<div class="${classes}">` +
@@ -339,7 +357,10 @@ function selectField(
   options: readonly string[],
 ): string {
   const optionMarkup = options
-    .map((option) => `<option value="${option}"${option === value ? ' selected' : ''}>${option}</option>`)
+    .map(
+      (option) =>
+        `<option value="${option}"${option === value ? ' selected' : ''}>${option}</option>`,
+    )
     .join('');
 
   return (
@@ -398,11 +419,12 @@ function moonGroup(planet: RawPlanetInput, index: number): string {
 function orbitGroup(planet: RawPlanetInput, index: number): string {
   const distance = planet.distance;
   const isCustom = typeof distance === 'object' && distance.mode === 'custom';
-  const scalarValue = typeof distance === 'string'
-    ? distance
-    : distance.mode === 'scalar'
-      ? distance.value
-      : distance.left;
+  const scalarValue =
+    typeof distance === 'string'
+      ? distance
+      : distance.mode === 'scalar'
+        ? distance.value
+        : distance.left;
 
   const modeMarkup =
     `<div class="orbit-mode" role="radiogroup" aria-label="Orbital distance form">` +
@@ -445,21 +467,30 @@ function orbitGroup(planet: RawPlanetInput, index: number): string {
 /** Per-planet ring toggle plus, when enabled, a nested detail group. */
 function ringGroup(planet: RawPlanetInput, index: number, open: boolean): string {
   const enabled = planet.ring !== false && planet.ring !== undefined;
-  const ring = enabled && planet.ring !== undefined && planet.ring !== false
-    ? planet.ring
-    : DEFAULT_RING_CONFIG;
+  const ring =
+    enabled && planet.ring !== undefined && planet.ring !== false
+      ? planet.ring
+      : DEFAULT_RING_CONFIG;
 
   const details = enabled
     ? `<details class="authored-group"${open ? ' open' : ''}>` +
-      `<summary><span>Ring details</span><span class="authored-summary">${ring.type} · ${ring.sizePercent}%</span></summary>` +
+      `<summary><span>Ring details</span><span class="authored-summary" data-role="ring-summary">${escapeAttribute(ringSummaryText(ring))}</span></summary>` +
       `<div class="authored-body">` +
-      selectField(`planet-${index}-ring-type`, 'Ring type', 'ringType', ring.type, [...RING_TYPES]) +
+      selectField(`planet-${index}-ring-type`, 'Ring type', 'ringType', ring.type, [
+        ...RING_TYPES,
+      ]) +
       field(`planet-${index}-ring-size`, 'Ring size', 'ringSize', ring.sizePercent, {
         glyph: 'size',
       }) +
-      field(`planet-${index}-ring-inclination`, 'Ring inclination', 'ringInclination', ring.inclinationDegrees, {
-        glyph: 'size',
-      }) +
+      field(
+        `planet-${index}-ring-inclination`,
+        'Ring inclination',
+        'ringInclination',
+        ring.inclinationDegrees,
+        {
+          glyph: 'size',
+        },
+      ) +
       `</div>` +
       `</details>`
     : '';
@@ -479,9 +510,10 @@ function ringGroup(planet: RawPlanetInput, index: number, open: boolean): string
 /** Scene-level asteroid belt toggle plus, when enabled, a nested detail group. */
 function beltGroup(input: RawSceneControls, open: boolean): string {
   const enabled = input.asteroidBelt !== false && input.asteroidBelt !== undefined;
-  const belt = enabled && input.asteroidBelt !== undefined && input.asteroidBelt !== false
-    ? input.asteroidBelt
-    : DEFAULT_BELT;
+  const belt =
+    enabled && input.asteroidBelt !== undefined && input.asteroidBelt !== false
+      ? input.asteroidBelt
+      : DEFAULT_BELT;
   const type = belt.type ?? DEFAULT_BELT_TYPE;
 
   const body = enabled
@@ -490,15 +522,18 @@ function beltGroup(input: RawSceneControls, open: boolean): string {
       field('asteroid-count', 'Asteroid count', 'asteroidCount', belt.count, { glyph: 'size' }) +
       field('asteroid-centre', 'Belt distance', 'asteroidCentre', belt.centrePercent, {
         glyph: 'distance',
-        ariaLabel: 'Belt centre radius, percent of the scene half-extent',
+        ariaLabel: 'Belt centre radius',
+        reference: 'scene',
       }) +
       field('asteroid-thickness', 'Belt thickness', 'asteroidThickness', belt.thicknessPercent, {
         glyph: 'distance',
-        ariaLabel: 'Belt thickness, percent of the scene half-extent',
+        ariaLabel: 'Belt thickness',
+        reference: 'scene',
       }) +
       field('asteroid-size', 'Asteroid size', 'asteroidSize', belt.sizePercent, {
         glyph: 'size',
-        ariaLabel: 'Asteroid size, percent of the scene half-extent',
+        ariaLabel: 'Asteroid size',
+        reference: 'scene',
       }) +
       field('asteroid-period', 'Rotation period', 'asteroidPeriod', belt.period, {
         glyph: 'moonPeriod',
@@ -514,9 +549,7 @@ function beltGroup(input: RawSceneControls, open: boolean): string {
 
   // The summary speaks the authored units: centre and thickness, never the
   // retired inner/outer radii (CX-022).
-  const summary = enabled
-    ? `${type} belt · ${belt.count} rocks · ${belt.centrePercent}% out · ${belt.thicknessPercent}% thick`
-    : 'off';
+  const summary = beltSummaryText(enabled ? belt : false);
 
   return (
     `<div class="belt-group" data-role="asteroid-belt-group">` +
@@ -745,48 +778,48 @@ export function readControls(root: ParentNode): RawSceneControls {
   const value = (selector: string): string =>
     root.querySelector<HTMLInputElement>(selector)?.value ?? '';
 
-  const planets: RawPlanetInput[] = [
-    ...root.querySelectorAll<HTMLElement>('[data-planet]'),
-  ].map((group) => {
-    const read = (control: string, fallback = ''): string =>
-      group.querySelector<HTMLInputElement | HTMLSelectElement>(`[data-control="${control}"]`)
-        ?.value ?? fallback;
-    const customMode = group.querySelector<HTMLInputElement>('[data-orbit-mode="custom"]')
-      ?.checked ?? false;
-    const distance: RawOrbitInput = customMode
-      ? {
-          mode: 'custom',
-          left: read('orbitLeft'),
-          top: read('orbitTop'),
-          right: read('orbitRight'),
-          bottom: read('orbitBottom'),
-        }
-      : { mode: 'scalar', value: read('planetDistance') };
-
-    const moonEnabled =
-      group.querySelector<HTMLInputElement>('[data-control="moonEnabled"]')?.checked ?? false;
-    const ringEnabled =
-      group.querySelector<HTMLInputElement>('[data-control="ringEnabled"]')?.checked ?? false;
-
-    return {
-      size: read('planetSize'),
-      distance,
-      moon: moonEnabled
+  const planets: RawPlanetInput[] = [...root.querySelectorAll<HTMLElement>('[data-planet]')].map(
+    (group) => {
+      const read = (control: string, fallback = ''): string =>
+        group.querySelector<HTMLInputElement | HTMLSelectElement>(`[data-control="${control}"]`)
+          ?.value ?? fallback;
+      const customMode =
+        group.querySelector<HTMLInputElement>('[data-orbit-mode="custom"]')?.checked ?? false;
+      const distance: RawOrbitInput = customMode
         ? {
-            size: read('moonSize', DEFAULT_MOON.size),
-            distance: read('moonDistance', DEFAULT_MOON.distance),
-            period: read('moonPeriod', DEFAULT_MOON.period),
+            mode: 'custom',
+            left: read('orbitLeft'),
+            top: read('orbitTop'),
+            right: read('orbitRight'),
+            bottom: read('orbitBottom'),
           }
-        : false,
-      ring: ringEnabled
-        ? {
-            type: read('ringType', DEFAULT_RING_CONFIG.type),
-            sizePercent: read('ringSize', DEFAULT_RING_CONFIG.sizePercent),
-            inclinationDegrees: read('ringInclination', DEFAULT_RING_CONFIG.inclinationDegrees),
-          }
-        : false,
-    };
-  });
+        : { mode: 'scalar', value: read('planetDistance') };
+
+      const moonEnabled =
+        group.querySelector<HTMLInputElement>('[data-control="moonEnabled"]')?.checked ?? false;
+      const ringEnabled =
+        group.querySelector<HTMLInputElement>('[data-control="ringEnabled"]')?.checked ?? false;
+
+      return {
+        size: read('planetSize'),
+        distance,
+        moon: moonEnabled
+          ? {
+              size: read('moonSize', DEFAULT_MOON.size),
+              distance: read('moonDistance', DEFAULT_MOON.distance),
+              period: read('moonPeriod', DEFAULT_MOON.period),
+            }
+          : false,
+        ring: ringEnabled
+          ? {
+              type: read('ringType', DEFAULT_RING_CONFIG.type),
+              sizePercent: read('ringSize', DEFAULT_RING_CONFIG.sizePercent),
+              inclinationDegrees: read('ringInclination', DEFAULT_RING_CONFIG.inclinationDegrees),
+            }
+          : false,
+      };
+    },
+  );
 
   const palette =
     root.querySelector<HTMLInputElement>('[data-control="palette"]:checked')?.value ?? '';
@@ -796,8 +829,8 @@ export function readControls(root: ParentNode): RawSceneControls {
   const beltEnabled =
     root.querySelector<HTMLInputElement>('[data-control="beltEnabled"]')?.checked ?? false;
   const readBelt = (control: string, fallback = ''): string =>
-    root.querySelector<HTMLInputElement | HTMLSelectElement>(`[data-control="${control}"]`)?.value ??
-    fallback;
+    root.querySelector<HTMLInputElement | HTMLSelectElement>(`[data-control="${control}"]`)
+      ?.value ?? fallback;
 
   return {
     canvasWidth: value('[data-control="canvasWidth"]'),

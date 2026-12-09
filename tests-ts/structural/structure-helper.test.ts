@@ -20,27 +20,21 @@ const VALID_SCENE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 105 10
 
 describe('structural assertion helper — negative cases', () => {
   it('fails on an unclosed tag', () => {
-    const report = inspectStructure(
-      '<svg xmlns="http://www.w3.org/2000/svg"><circle r="2"></svg>',
-    );
+    const report = inspectStructure('<svg xmlns="http://www.w3.org/2000/svg"><circle r="2"></svg>');
 
     expect(report.valid).toBe(false);
     expect(report.violations.map((v) => v.kind)).toContain('not-well-formed');
   });
 
   it('fails on mismatched tags', () => {
-    const report = inspectStructure(
-      '<svg xmlns="http://www.w3.org/2000/svg"><g></defs></svg>',
-    );
+    const report = inspectStructure('<svg xmlns="http://www.w3.org/2000/svg"><g></defs></svg>');
 
     expect(report.valid).toBe(false);
     expect(report.violations.map((v) => v.kind)).toContain('not-well-formed');
   });
 
   it('fails on an unquoted attribute value', () => {
-    const report = inspectStructure(
-      '<svg xmlns="http://www.w3.org/2000/svg"><circle r=2 /></svg>',
-    );
+    const report = inspectStructure('<svg xmlns="http://www.w3.org/2000/svg"><circle r=2 /></svg>');
 
     expect(report.valid).toBe(false);
     expect(report.violations.map((v) => v.kind)).toContain('not-well-formed');

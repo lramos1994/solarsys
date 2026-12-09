@@ -25,10 +25,7 @@ function scalarPlanet(size: string, value: string): RawPlanetInput {
   return { size, distance: { mode: 'scalar', value }, moon: false, ring: false };
 }
 
-function customPlanet(
-  size: string,
-  extents: [string, string, string, string],
-): RawPlanetInput {
+function customPlanet(size: string, extents: [string, string, string, string]): RawPlanetInput {
   const [left, top, right, bottom] = extents;
 
   return {
@@ -101,8 +98,7 @@ describe('planet summary readability', () => {
     const size = summary.querySelector('[data-role="summary-size"]');
     const orbit = summary.querySelector('[data-role="summary-distance"]');
 
-    const sizeDescription =
-      size?.getAttribute('aria-label') ?? size?.getAttribute('title') ?? '';
+    const sizeDescription = size?.getAttribute('aria-label') ?? size?.getAttribute('title') ?? '';
     const orbitDescription =
       orbit?.getAttribute('aria-label') ?? orbit?.getAttribute('title') ?? '';
 

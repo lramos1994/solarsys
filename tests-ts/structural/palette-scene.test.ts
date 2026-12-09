@@ -83,15 +83,13 @@ describe('palette application across the scene', () => {
       const svg = generateScene({ ...PARAMS, palette: name }, 42);
       const colors = paintedColors(svg);
 
-      const foreign = PALETTE_NAMES.filter((other) => other !== name).flatMap(
-        (other) => {
-          const palette = paletteByName(other);
+      const foreign = PALETTE_NAMES.filter((other) => other !== name).flatMap((other) => {
+        const palette = paletteByName(other);
 
-          // Base hues are distinctive per palette; the derived tones overlap
-          // across palettes (both Mono and Aurora can shade to near-black).
-          return [...palette.planetHues, palette.sun, palette.accent];
-        },
-      );
+        // Base hues are distinctive per palette; the derived tones overlap
+        // across palettes (both Mono and Aurora can shade to near-black).
+        return [...palette.planetHues, palette.sun, palette.accent];
+      });
       const ownColors = new Set([
         ...paletteByName(name).planetHues,
         paletteByName(name).sun,
@@ -128,9 +126,8 @@ describe('palette application across the scene', () => {
         const colors = paintedColors(generateScene(PARAMS, seed));
 
         return (
-          PALETTE_NAMES.find((name) =>
-            colors.has(sunColors(paletteByName(name)).bands[1]),
-          ) ?? 'none'
+          PALETTE_NAMES.find((name) => colors.has(sunColors(paletteByName(name)).bands[1])) ??
+          'none'
         );
       }),
     );

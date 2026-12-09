@@ -18,7 +18,9 @@ export function parse(hex: string): Rgb {
 /** Format RGB channels as PHP-compatible lowercase, clamped hexadecimal. */
 export function toHex(red: number, green: number, blue: number): string {
   const channel = (value: number): string =>
-    Math.round(Math.max(0, Math.min(255, value))).toString(16).padStart(2, '0');
+    Math.round(Math.max(0, Math.min(255, value)))
+      .toString(16)
+      .padStart(2, '0');
 
   return `#${channel(red)}${channel(green)}${channel(blue)}`;
 }
@@ -64,12 +66,8 @@ export function rgba(hex: string, alpha: number): string {
 export function hueShift(hex: string, degrees: number): string {
   const [red, green, blue] = parse(hex);
   const [hue, saturation, lightness] = rgbToHsl(red, green, blue);
-  const shiftedHue = ((hue + degrees / 360 + 1) % 1 + 1) % 1;
-  const [shiftedRed, shiftedGreen, shiftedBlue] = hslToRgb(
-    shiftedHue,
-    saturation,
-    lightness,
-  );
+  const shiftedHue = (((hue + degrees / 360 + 1) % 1) + 1) % 1;
+  const [shiftedRed, shiftedGreen, shiftedBlue] = hslToRgb(shiftedHue, saturation, lightness);
 
   return toHex(shiftedRed, shiftedGreen, shiftedBlue);
 }

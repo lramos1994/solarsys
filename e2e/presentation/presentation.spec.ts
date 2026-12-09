@@ -60,11 +60,12 @@ async function textAndBackground(
   selectors: { text: string; background: string },
 ): Promise<{ text: string; background: string }> {
   return page.evaluate(({ text: textSelector, background: backgroundSelector }) => {
-    const query = (selector: string): HTMLElement | null => selector.startsWith('text=')
-      ? [...document.querySelectorAll<HTMLElement>('body *')].find(
-          (node) => node.textContent?.trim() === selector.slice(5),
-        ) ?? null
-      : document.querySelector<HTMLElement>(selector);
+    const query = (selector: string): HTMLElement | null =>
+      selector.startsWith('text=')
+        ? ([...document.querySelectorAll<HTMLElement>('body *')].find(
+            (node) => node.textContent?.trim() === selector.slice(5),
+          ) ?? null)
+        : document.querySelector<HTMLElement>(selector);
 
     const textElement = query(textSelector);
     const backgroundElement = query(backgroundSelector);
@@ -190,9 +191,7 @@ test.describe('observatory instrument contract (UI-001..007, CX-003, VR-001)', (
         '--font-data',
       ];
 
-      return Object.fromEntries(
-        names.map((name) => [name, style.getPropertyValue(name).trim()]),
-      );
+      return Object.fromEntries(names.map((name) => [name, style.getPropertyValue(name).trim()]));
     });
 
     for (const [name, value] of Object.entries(tokens)) {
@@ -201,7 +200,9 @@ test.describe('observatory instrument contract (UI-001..007, CX-003, VR-001)', (
     expect(tokens['--font-interface']).not.toBe(tokens['--font-data']);
   });
 
-  test('marks the stage, instrument controls, and actions as semantic regions', async ({ page }) => {
+  test('marks the stage, instrument controls, and actions as semantic regions', async ({
+    page,
+  }) => {
     await expect(page.locator('[data-role="instrument-stage"]')).toHaveCount(1);
     await expect(page.locator('[data-role="instrument-controls"]')).toHaveCount(1);
     await expect(page.locator('[data-role="instrument-actions"]')).toHaveCount(1);
@@ -214,12 +215,16 @@ test.describe('observatory instrument contract (UI-001..007, CX-003, VR-001)', (
     await expect(controls).toHaveAttribute('aria-label', /instrument|configuration/i);
   });
 
-  test('retires seed telemetry rather than leaving it hidden in the stage chrome', async ({ page }) => {
+  test('retires seed telemetry rather than leaving it hidden in the stage chrome', async ({
+    page,
+  }) => {
     await expect(page.locator('[data-role="scene-telemetry"]')).toHaveCount(0);
     await expect(page.locator('[data-role="current-seed"]')).toHaveCount(0);
   });
 
-  test('keeps the stage primary and overflow-free across the viewport matrix', async ({ page }, testInfo) => {
+  test('keeps the stage primary and overflow-free across the viewport matrix', async ({
+    page,
+  }, testInfo) => {
     const viewports = isMobileProject(testInfo) ? [NARROW] : [NARROW, WIDE, EXTRA_WIDE];
 
     for (const viewport of viewports) {
@@ -245,8 +250,13 @@ test.describe('observatory instrument contract (UI-001..007, CX-003, VR-001)', (
     }
   });
 
-  test('retains scannable operational groups and a legible stage under dense valid content', async ({ page }, testInfo) => {
-    test.skip(isMobileProject(testInfo), 'Dense desktop scanability is asserted in desktop Chromium only.');
+  test('retains scannable operational groups and a legible stage under dense valid content', async ({
+    page,
+  }, testInfo) => {
+    test.skip(
+      isMobileProject(testInfo),
+      'Dense desktop scanability is asserted in desktop Chromium only.',
+    );
 
     await page.setViewportSize(WIDE);
 
@@ -294,7 +304,9 @@ test.describe('observatory instrument contract (UI-001..007, CX-003, VR-001)', (
 
     await expect(page.locator('#preview svg')).toBeVisible();
     await expect(page.locator('[data-role="instrument-actions"]')).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+    ).toBeLessThanOrEqual(1);
   });
 
   test('keeps stage, actions, association, and focus clear in an error state', async ({ page }) => {
@@ -316,26 +328,35 @@ test.describe('observatory instrument contract (UI-001..007, CX-003, VR-001)', (
     expect(focusColor).not.toBe(errorColor);
   });
 
-  test('preserves static chrome communication when reduced motion is requested', async ({ page }) => {
+  test('preserves static chrome communication when reduced motion is requested', async ({
+    page,
+  }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.reload();
     await expect(page.locator('#preview svg')).toBeVisible();
 
-    const transitions = await page.locator('[data-action="toggle-playback"]').evaluate((element) => {
-      const style = getComputedStyle(element);
+    const transitions = await page
+      .locator('[data-action="toggle-playback"]')
+      .evaluate((element) => {
+        const style = getComputedStyle(element);
 
-      return { duration: style.transitionDuration, animation: style.animationName };
-    });
+        return { duration: style.transitionDuration, animation: style.animationName };
+      });
 
     expect(transitions.duration).toBe('0s');
     expect(transitions.animation).toBe('none');
     await expect(page.locator('[data-role="reduced-motion-notice"]')).toBeVisible();
-    await expect(page.locator('[data-action="toggle-playback"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-action="toggle-playback"]')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
   });
 });
 
 test.describe('stage actions (UI-004, UI-005)', () => {
-  test('places playback and download above the preview in every required viewport', async ({ page }, testInfo) => {
+  test('places playback and download above the preview in every required viewport', async ({
+    page,
+  }, testInfo) => {
     const viewports = isMobileProject(testInfo) ? [NARROW] : [NARROW, WIDE, EXTRA_WIDE];
 
     for (const viewport of viewports) {
@@ -348,7 +369,9 @@ test.describe('stage actions (UI-004, UI-005)', () => {
 
       expect(preview, `${viewport.width}px preview`).not.toBeNull();
       expect(actions, `${viewport.width}px actions`).not.toBeNull();
-      expect(actions!.y + actions!.height, `${viewport.width}px action bottom`).toBeLessThanOrEqual(preview!.y);
+      expect(actions!.y + actions!.height, `${viewport.width}px action bottom`).toBeLessThanOrEqual(
+        preview!.y,
+      );
       expect(actions!.y + actions!.height).toBeLessThanOrEqual(viewport.height);
     }
   });
@@ -359,7 +382,10 @@ test.describe('layout (UI-004, UI-005)', () => {
     test.use({ viewport: WIDE });
 
     test.beforeEach(async ({ page }, testInfo) => {
-      test.skip(isMobileProject(testInfo), 'Desktop layout assertions do not run under mobile emulation.');
+      test.skip(
+        isMobileProject(testInfo),
+        'Desktop layout assertions do not run under mobile emulation.',
+      );
 
       await page.goto('/');
       await expect(page.locator('#preview svg')).toBeVisible();
@@ -483,14 +509,8 @@ test.describe('numeric widgets (CX-001, CX-002)', () => {
       'type',
       'number',
     );
-    await expect(page.locator('[data-control="planetSize"]').first()).toHaveAttribute(
-      'min',
-      '1',
-    );
-    await expect(page.locator('[data-control="planetSize"]').first()).toHaveAttribute(
-      'max',
-      '25',
-    );
+    await expect(page.locator('[data-control="planetSize"]').first()).toHaveAttribute('min', '1');
+    await expect(page.locator('[data-control="planetSize"]').first()).toHaveAttribute('max', '25');
     // Planet size is authored in half-percent increments (CTL-015).
     await expect(page.locator('[data-control="planetSize"]').first()).toHaveAttribute(
       'step',
@@ -758,13 +778,10 @@ test.describe('contrast (UI-006)', () => {
   });
 
   test('muted helper text remains discernible', async ({ page }) => {
-    const { text, background } = await textAndBackground(
-      page,
-      {
-        text: 'text=Calibrate the system, then observe the generated artefact.',
-        background: '[data-role="instrument-controls"]',
-      },
-    );
+    const { text, background } = await textAndBackground(page, {
+      text: 'text=Calibrate the system, then observe the generated artefact.',
+      background: '[data-role="instrument-controls"]',
+    });
 
     expect(contrastRatio(text, background)).toBeGreaterThanOrEqual(3);
   });
@@ -800,11 +817,11 @@ test.describe('belt row presentation (UI-011)', () => {
   });
 
   test('the belt type options are readable as text', async ({ page }) => {
-    await page.locator('[data-role="asteroid-belt-group"] [data-action="toggle-belt-details"]').click();
+    await page
+      .locator('[data-role="asteroid-belt-group"] [data-action="toggle-belt-details"]')
+      .click();
 
-    const options = await page
-      .locator('[data-control="beltType"] option')
-      .allTextContents();
+    const options = await page.locator('[data-control="beltType"] option').allTextContents();
 
     expect(options).toEqual(['rocky', 'icy', 'metallic']);
     expect(options.every((name) => name.trim().length > 0)).toBe(true);
@@ -812,8 +829,9 @@ test.describe('belt row presentation (UI-011)', () => {
 
   test('the belt row resolves its colours through the token set', async ({ page }) => {
     const colours = await page.evaluate(() => {
-      const root = getComputedStyle(document.documentElement);
-      const row = document.querySelector<HTMLElement>('[data-role="asteroid-belt-group"] .belt-row');
+      const row = document.querySelector<HTMLElement>(
+        '[data-role="asteroid-belt-group"] .belt-row',
+      );
 
       if (row === null) {
         return null;

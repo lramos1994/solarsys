@@ -71,10 +71,7 @@ describe('rendered orbit is the motion path', () => {
     );
 
     for (const motion of planetMotions(document)) {
-      const reference = motion
-        .querySelector('mpath')
-        ?.getAttribute('xlink:href')
-        ?.slice(1);
+      const reference = motion.querySelector('mpath')?.getAttribute('xlink:href')?.slice(1);
 
       expect(orbitIds).toContain(reference);
     }
@@ -96,13 +93,9 @@ describe('rendered orbit is the motion path', () => {
         ?.querySelector('mpath')
         ?.getAttribute('xlink:href')
         ?.slice(1);
-      const rendered = document
-        .querySelector(`path[id="${reference}"]`)
-        ?.getAttribute('d');
+      const rendered = document.querySelector(`path[id="${reference}"]`)?.getAttribute('d');
 
-      expect(rendered, `planet ${index}`).toBe(
-        orbitPath(PARAMS.canvas, planet.distance),
-      );
+      expect(rendered, `planet ${index}`).toBe(orbitPath(PARAMS.canvas, planet.distance));
     });
   });
 });
@@ -111,9 +104,7 @@ describe('animation timing', () => {
   const document = parse(generateScene(PARAMS, 42));
 
   it('repeats every animated element indefinitely', () => {
-    const animations = [
-      ...document.querySelectorAll('animateMotion, animateTransform'),
-    ];
+    const animations = [...document.querySelectorAll('animateMotion, animateTransform')];
 
     expect(animations.length).toBeGreaterThan(0);
 
@@ -123,9 +114,7 @@ describe('animation timing', () => {
   });
 
   it('desynchronises planets with differing start offsets', () => {
-    const offsets = planetMotions(document).map((motion) =>
-      motion.getAttribute('begin'),
-    );
+    const offsets = planetMotions(document).map((motion) => motion.getAttribute('begin'));
 
     expect(new Set(offsets).size).toBeGreaterThan(1);
   });
@@ -146,9 +135,7 @@ describe('animation timing', () => {
   });
 
   it('varies planet periods rather than assigning one shared value', () => {
-    const durations = new Set(
-      planetMotions(document).map((motion) => motion.getAttribute('dur')),
-    );
+    const durations = new Set(planetMotions(document).map((motion) => motion.getAttribute('dur')));
 
     expect(durations.size).toBeGreaterThan(1);
   });

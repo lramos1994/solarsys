@@ -18,9 +18,7 @@ try {
 
   process.stdout.write(
     JSON.stringify(
-      await page.evaluate(
-        () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-      ),
+      await page.evaluate(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches),
     ),
   );
 } finally {

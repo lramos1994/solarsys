@@ -57,9 +57,7 @@ describe('title and description are present', () => {
   it('gives every scene a non-empty title and description', () => {
     for (let seed = 0; seed < 8; seed += 1) {
       expect(titleOf(generateScene(BASE, seed)).length, `seed ${seed}`).toBeGreaterThan(0);
-      expect(descriptionOf(generateScene(BASE, seed)).length, `seed ${seed}`).toBeGreaterThan(
-        0,
-      );
+      expect(descriptionOf(generateScene(BASE, seed)).length, `seed ${seed}`).toBeGreaterThan(0);
     }
   });
 
@@ -125,6 +123,30 @@ describe('description reflects scene content', () => {
     expect(
       descriptionOf(generateScene({ ...BASE, canvas: { width: 640, height: 360 } }, 42)),
     ).toContain('640');
+  });
+
+  it('mentions the asteroid belt when enabled and omits it when disabled', () => {
+    expect(descriptionOf(generateScene(BASE, 42))).toMatch(/asteroid belt/i);
+    expect(
+      descriptionOf(
+        generateScene(
+          {
+            ...BASE,
+            asteroidBelt: {
+              count: 40,
+              innerRadius: 70,
+              outerRadius: 95,
+              baseRadius: 2,
+              period: 60,
+            },
+          },
+          42,
+        ),
+      ),
+    ).toMatch(/asteroid belt/i);
+    expect(descriptionOf(generateScene({ ...BASE, asteroidBelt: false }, 42))).not.toMatch(
+      /asteroid belt/i,
+    );
   });
 });
 

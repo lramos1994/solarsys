@@ -69,16 +69,14 @@ interface Cluster {
 }
 
 function clustersOf(markup: string): Cluster[] {
-  return [...parse(markup).querySelectorAll('[data-role="asteroid-cluster"]')].map(
-    (cluster) => ({
-      opacity: cluster.getAttribute('opacity') ?? '',
-      paths: {
-        silhouettes: cluster.querySelector('[data-role="asteroid-silhouettes"]'),
-        highlights: cluster.querySelector('[data-role="asteroid-highlights"]'),
-        shadows: cluster.querySelector('[data-role="asteroid-shadows"]'),
-      },
-    }),
-  );
+  return [...parse(markup).querySelectorAll('[data-role="asteroid-cluster"]')].map((cluster) => ({
+    opacity: cluster.getAttribute('opacity') ?? '',
+    paths: {
+      silhouettes: cluster.querySelector('[data-role="asteroid-silhouettes"]'),
+      highlights: cluster.querySelector('[data-role="asteroid-highlights"]'),
+      shadows: cluster.querySelector('[data-role="asteroid-shadows"]'),
+    },
+  }));
 }
 
 function subpathsOf(path: Element | null): string[] {
@@ -111,9 +109,7 @@ function centroidOf(subpath: string): [number, number] {
  * per-rock vertex-count sequence is a shape-selection fingerprint.
  */
 function vertexCounts(markup: string): number[] {
-  return rockSilhouettes(markup).map(
-    (subpath) => [...subpath.matchAll(/[ML]/g)].length,
-  );
+  return rockSilhouettes(markup).map((subpath) => [...subpath.matchAll(/[ML]/g)].length);
 }
 
 describe('baked belt structure (GEN-026)', () => {
@@ -151,11 +147,7 @@ describe('baked belt structure (GEN-026)', () => {
     )) {
       const roles = [...cluster.children].map((child) => child.getAttribute('data-role'));
 
-      expect(roles).toEqual([
-        'asteroid-silhouettes',
-        'asteroid-highlights',
-        'asteroid-shadows',
-      ]);
+      expect(roles).toEqual(['asteroid-silhouettes', 'asteroid-highlights', 'asteroid-shadows']);
     }
   });
 
@@ -189,8 +181,7 @@ describe('belt shape sets', () => {
       const counts = new Set(vertexCounts(belt({ type, count: 300 })));
 
       expect(counts.size).toBeGreaterThanOrEqual(
-        new Set(BELT_SHAPES[type].map((shape) => shape.silhouette.trim().split(/\s+/).length))
-          .size,
+        new Set(BELT_SHAPES[type].map((shape) => shape.silhouette.trim().split(/\s+/).length)).size,
       );
     });
 
@@ -199,7 +190,7 @@ describe('belt shape sets', () => {
     });
   }
 
-  it('bakes each rock\'s seeded rotation into its vertices', () => {
+  it("bakes each rock's seeded rotation into its vertices", () => {
     // Two rocks that drew the same shape must not be mere translations of one
     // another: the seeded per-rock rotation orients each one differently.
     // Normalise every silhouette by its centroid and compare vertex offsets;
@@ -219,9 +210,7 @@ describe('belt shape sets', () => {
       // shape), while baked rotation spreads it across the circle.
       const first = vertices[0]!;
 
-      return Math.round(
-        (Math.atan2((first[1] ?? 0) - cy, (first[0] ?? 0) - cx) * 180) / Math.PI,
-      );
+      return Math.round((Math.atan2((first[1] ?? 0) - cy, (first[0] ?? 0) - cx) * 180) / Math.PI);
     });
 
     expect(new Set(offsets).size).toBeGreaterThan(20);
@@ -269,13 +258,10 @@ describe('belt material treatment', () => {
   it('still derives the material family from the palette', () => {
     expect(familyOf(belt({ type: 'rocky' }))).not.toEqual(
       familyOf(
-        renderAsteroidBelt(
-          CANVAS,
-          paletteByName('Ember'),
-          createIdGenerator(42),
-          createPrng(42),
-          { ...BASE, type: 'rocky' } as AsteroidBeltConfig,
-        ),
+        renderAsteroidBelt(CANVAS, paletteByName('Ember'), createIdGenerator(42), createPrng(42), {
+          ...BASE,
+          type: 'rocky',
+        } as AsteroidBeltConfig),
       ),
     );
   });
@@ -330,13 +316,9 @@ describe('belt PRNG discipline', () => {
 
 describe('omitted belt type', () => {
   it('applies the documented rocky default when the field is absent', () => {
-    const withoutType = renderAsteroidBelt(
-      CANVAS,
-      PALETTE,
-      createIdGenerator(42),
-      createPrng(42),
-      { ...BASE } as AsteroidBeltConfig,
-    );
+    const withoutType = renderAsteroidBelt(CANVAS, PALETTE, createIdGenerator(42), createPrng(42), {
+      ...BASE,
+    } as AsteroidBeltConfig);
 
     expect(withoutType).toBe(belt({ type: 'rocky' }));
   });
@@ -346,9 +328,7 @@ describe('omitted belt type', () => {
 
     // Direct generator callers that omit the belt keep the historical
     // serialization: symbols in defs, one <use> per rock.
-    expect(
-      parse(legacy).querySelectorAll('use[data-role="asteroid"]').length,
-    ).toBeGreaterThan(0);
+    expect(parse(legacy).querySelectorAll('use[data-role="asteroid"]').length).toBeGreaterThan(0);
     expect(
       parse(legacy).querySelectorAll('defs g[data-role="asteroid-symbol"]').length,
     ).toBeGreaterThan(2);

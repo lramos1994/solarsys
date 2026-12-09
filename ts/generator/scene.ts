@@ -8,15 +8,11 @@ import { renderSun, type SunType } from './bodies';
 import { rgba } from './color';
 import { documentShell } from './document';
 import { createIdGenerator, type IdGenerator } from './ids';
+import { randomInt, round } from './math';
 import { escapeText, sceneDescription, sceneTitle } from './metadata';
 import { renderMoon, type MoonConfig } from './moon';
 import { orbitPath, type Canvas, type OrbitDistance } from './orbit';
-import {
-  PALETTE_NAMES,
-  paletteByName,
-  type Palette,
-  type PaletteName,
-} from './palette';
+import { PALETTE_NAMES, paletteByName, type Palette, type PaletteName } from './palette';
 import { createPrng, type Prng } from './prng';
 import { renderPlanetWithRing, ringAssignment, type RingConfig } from './ring';
 
@@ -48,14 +44,6 @@ export interface SceneOptions {
   debug?: boolean;
 }
 
-function round(value: number): number {
-  return Math.round(value * 100) / 100;
-}
-
-function randomInt(random: Prng, min: number, max: number): number {
-  return min + Math.floor(random.next() * (max - min + 1));
-}
-
 /** Choose the scene palette: an explicit name, or one derived from the seed. */
 function selectPalette(params: SceneParams, random: Prng): Palette {
   if (params.palette !== undefined) {
@@ -72,11 +60,7 @@ function selectPalette(params: SceneParams, random: Prng): Palette {
  * role of its own so it is never mistaken for a planet orbit. It carries no
  * planet index because it belongs to no planet.
  */
-function renderBeltOrbit(
-  canvas: Canvas,
-  belt: AsteroidBeltConfig,
-  orbitId: string,
-): string {
+function renderBeltOrbit(canvas: Canvas, belt: AsteroidBeltConfig, orbitId: string): string {
   const centre = (belt.innerRadius + belt.outerRadius) / 2;
 
   return (
@@ -141,12 +125,13 @@ function renderPlanet(
     ids,
     random,
   };
-  const body = params.ring === undefined
-    ? renderPlanetWithRing({
-        ...bodyOptions,
-        ...ringAssignment(random, params.size),
-      })
-    : renderPlanetWithRing({ ...bodyOptions, ring: params.ring });
+  const body =
+    params.ring === undefined
+      ? renderPlanetWithRing({
+          ...bodyOptions,
+          ...ringAssignment(random, params.size),
+        })
+      : renderPlanetWithRing({ ...bodyOptions, ring: params.ring });
 
   const moon =
     params.moon === false
@@ -189,12 +174,11 @@ export function generateScene(
 
   // Generation order is contractual: ids are seed-derived counters, so
   // reordering these calls changes every downstream id (D-20).
-  const background = debug
-    ? ''
-    : renderBackground(params.canvas, palette, ids, random);
-  const belt = debug || params.asteroidBelt === false
-    ? ''
-    : renderAsteroidBelt(params.canvas, palette, ids, random, params.asteroidBelt);
+  const background = debug ? '' : renderBackground(params.canvas, palette, ids, random);
+  const belt =
+    debug || params.asteroidBelt === false
+      ? ''
+      : renderAsteroidBelt(params.canvas, palette, ids, random, params.asteroidBelt);
   // The belt's own orbit stroke (GEN-025). Emitted here so it sits in the orbit
   // layer and outside the belt's rotating group; its position in generation
   // order is contractual because ids are seed-derived counters.
@@ -207,15 +191,7 @@ export function generateScene(
   const planets: string[] = [];
 
   params.planets.forEach((planet, index) => {
-    const rendered = renderPlanet(
-      planet,
-      index,
-      params.canvas,
-      palette,
-      ids,
-      random,
-      debug,
-    );
+    const rendered = renderPlanet(planet, index, params.canvas, palette, ids, random, debug);
 
     orbits.push(rendered.orbit);
     planets.push(rendered.planet);
@@ -234,6 +210,7 @@ export function generateScene(
     palette,
     planetCount: params.planets.length,
     moonCount: params.planets.filter((planet) => planet.moon !== false).length,
+    hasAsteroidBelt: params.asteroidBelt !== false,
   };
   const metadata =
     `<title>${escapeText(sceneTitle(summary))}</title>` +
@@ -241,14 +218,7 @@ export function generateScene(
 
   // Document order IS depth in SVG: background, belt, orbits, sun, planets,
   // comets (GEN-004).
-  const content =
-    background +
-    belt +
-    beltOrbit +
-    orbits.join('') +
-    sun +
-    planets.join('') +
-    comets;
+  const content = background + belt + beltOrbit + orbits.join('') + sun + planets.join('') + comets;
 
   return documentShell(params.canvas, content, metadata);
 }

@@ -8,7 +8,7 @@
  * gives a drawable half-extent of 300.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { generateScene, type SceneParams } from '../ts/generator/scene.ts';
+import { generateScene, type SceneParams } from '../ts/generator/scene';
 
 const OUT_DIR = new URL('../docs/examples/', import.meta.url);
 mkdirSync(OUT_DIR, { recursive: true });

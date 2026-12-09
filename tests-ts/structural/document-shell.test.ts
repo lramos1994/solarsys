@@ -45,9 +45,7 @@ describe('document shell', () => {
   });
 
   it('places the supplied content inside the translated group', () => {
-    const element = root(
-      documentShell({ width: 300, height: 300 }, '<circle id="probe" r="1"/>'),
-    );
+    const element = root(documentShell({ width: 300, height: 300 }, '<circle id="probe" r="1"/>'));
     const probe = element.querySelector('#probe');
 
     expect(probe).not.toBeNull();
@@ -55,15 +53,11 @@ describe('document shell', () => {
   });
 
   it('declares no intrinsic width on the root element', () => {
-    expect(root(documentShell({ width: 300, height: 300 }, '')).hasAttribute('width')).toBe(
-      false,
-    );
+    expect(root(documentShell({ width: 300, height: 300 }, '')).hasAttribute('width')).toBe(false);
   });
 
   it('declares no intrinsic height on the root element', () => {
-    expect(
-      root(documentShell({ width: 300, height: 300 }, '')).hasAttribute('height'),
-    ).toBe(false);
+    expect(root(documentShell({ width: 300, height: 300 }, '')).hasAttribute('height')).toBe(false);
   });
 
   it('clips content at the canvas viewport', () => {
@@ -118,10 +112,11 @@ describe('document shell', () => {
    * smooth standalone — application CSS could not do this.
    *
    * It must be `will-change`, never `transform: translateZ(0)`: a CSS
-   * transform overrides the SVG `transform` ATTRIBUTE, and the wallpaper bake
-   * (`ts/app/wallpaper.ts`) writes the resolved `transform="matrix(...)"` onto
-   * each animated node. `translateZ(0)` would win over that matrix and
-   * collapse every planet to its base position in the exported wallpaper.
+   * transform overrides the SVG `transform` ATTRIBUTE, and an SVG rasterizer or
+   * video export consumer that bakes frames by writing a resolved
+   * `transform="matrix(...)"` onto each animated node requires the attribute to
+   * win. `translateZ(0)` would win over that matrix and collapse every planet
+   * to its base position in the exported output.
    */
   it('promotes animated groups to their own layer without applying a transform', () => {
     const svg = documentShell({ width: 300, height: 300 }, '');

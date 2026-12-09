@@ -9,11 +9,7 @@ import { validateScene } from '../../ts/app/validation';
 import { generateScene } from '../../ts/generator/scene';
 import { createPrng } from '../../ts/generator/prng';
 import { paletteByName } from '../../ts/generator/palette';
-import {
-  renderAsteroidBelt,
-  renderBackground,
-  renderComets,
-} from '../../ts/generator/ambient';
+import { renderAsteroidBelt, renderBackground, renderComets } from '../../ts/generator/ambient';
 
 /**
  * Task 2.11 (GEN-009): ambient elements.
@@ -25,12 +21,16 @@ import {
 
 const PALETTE = paletteByName('Aurora');
 const RETIRED_FIXTURE = JSON.parse(
-  readFileSync(new URL('../fixtures/retired-starfield-300x300-seed42.json', import.meta.url), 'utf8'),
+  readFileSync(
+    new URL('../fixtures/retired-starfield-300x300-seed42.json', import.meta.url),
+    'utf8',
+  ),
 ) as {
   starCount: number;
   stars: Array<{ fill: string; opacity: string; x: string; y: string; r: string }>;
 };
-const CIRCLE_STAR = /<circle data-role="star" cx="([^"]+)" cy="([^"]+)" r="([^"]+)" fill="([^"]+)" opacity="([^"]+)"\/>/g;
+const CIRCLE_STAR =
+  /<circle data-role="star" cx="([^"]+)" cy="([^"]+)" r="([^"]+)" fill="([^"]+)" opacity="([^"]+)"\/>/g;
 
 function parse(markup: string): Document {
   const { document } = parseHTML(
@@ -41,12 +41,7 @@ function parse(markup: string): Document {
 }
 
 function background(width = 300, height = 300, seed = 42): string {
-  return renderBackground(
-    { width, height },
-    PALETTE,
-    createIdGenerator(seed),
-    createPrng(seed),
-  );
+  return renderBackground({ width, height }, PALETTE, createIdGenerator(seed), createPrng(seed));
 }
 
 function parseCircleStars(markup: string): Array<{
@@ -101,14 +96,20 @@ describe('background and starfield', () => {
   });
 
   it('preserves the default-canvas ambient bytes at the damping knee', () => {
-    const digest = createHash('sha256').update(background(600, 600, 42)).digest('hex');
+    const digest = createHash('sha256')
+      .update(background(600, 600, 42))
+      .digest('hex');
 
     expect(digest).toBe('56011da565ee47eea1629013bc3d450942390626b43f4f6fb7c427f96caba1f7');
   });
 
   it('bounds large-canvas star count while keeping it above the default', () => {
-    const defaultCount = parse(background(600, 600, 42)).querySelectorAll('[data-role="star"]').length;
-    const maximumCount = parse(background(2500, 2500, 42)).querySelectorAll('[data-role="star"]').length;
+    const defaultCount = parse(background(600, 600, 42)).querySelectorAll(
+      '[data-role="star"]',
+    ).length;
+    const maximumCount = parse(background(2500, 2500, 42)).querySelectorAll(
+      '[data-role="star"]',
+    ).length;
 
     expect(maximumCount).toBeGreaterThan(defaultCount);
     expect(maximumCount).toBeLessThanOrEqual(20_000);
@@ -175,23 +176,20 @@ describe('background and starfield', () => {
     const base = createPrng(42);
     let draws = 0;
 
-    renderBackground(
-      { width: 300, height: 300 },
-      PALETTE,
-      createIdGenerator(42),
-      {
-        next() {
-          draws += 1;
-          return base.next();
-        },
+    renderBackground({ width: 300, height: 300 }, PALETTE, createIdGenerator(42), {
+      next() {
+        draws += 1;
+        return base.next();
       },
-    );
+    });
 
     expect(draws).toBe(6248);
   });
 
   it('removes the retired unit-circle symbol while preserving the downstream id sequence', () => {
-    const report = inspectStructure(`<svg xmlns="http://www.w3.org/2000/svg">${background()}</svg>`);
+    const report = inspectStructure(
+      `<svg xmlns="http://www.w3.org/2000/svg">${background()}</svg>`,
+    );
 
     expect(report.violations).toEqual([]);
     expect(report.ids).not.toContain('star-16-0');
@@ -268,10 +266,9 @@ describe('serialized scene size (GEN-027, GEN-029)', () => {
     // LC-011 measured 1,385KB; the ceiling holds per-star serialization
     // efficiency (~66 raw bytes per star of headroom over the SF-001 form)
     // without asserting the retired 7,000-star total.
-    expect(
-      raw,
-      `1500x1500 raw bytes ${raw}, LC-011 measured 1418240`,
-    ).toBeLessThanOrEqual(1_500_000);
+    expect(raw, `1500x1500 raw bytes ${raw}, LC-011 measured 1418240`).toBeLessThanOrEqual(
+      1_500_000,
+    );
   });
 
   it('keeps the 1000x1000 default scene below the 1500 output', () => {
@@ -299,19 +296,21 @@ describe('asteroid belt', () => {
     const rotation = document.querySelector('[data-role="asteroid-belt"] animateTransform');
 
     // Baked form (GEN-026): rocks are silhouette subpaths, one per rock.
-    const silhouettes = [...document.querySelectorAll('[data-role="asteroid-silhouettes"]')]
-      .flatMap((path) => (path.getAttribute('d') ?? '').match(/M[^M]+/g) ?? []);
+    const silhouettes = [
+      ...document.querySelectorAll('[data-role="asteroid-silhouettes"]'),
+    ].flatMap((path) => (path.getAttribute('d') ?? '').match(/M[^M]+/g) ?? []);
 
     expect(silhouettes).toHaveLength(12);
     expect(rotation?.getAttribute('dur')).toBe('77s');
 
     for (const subpath of silhouettes) {
-      const vertices = [...subpath.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)]
-        .map((m) => [Number(m[1]), Number(m[2])] as const);
+      const vertices = [...subpath.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map(
+        (m) => [Number(m[1]), Number(m[2])] as const,
+      );
       const cx = vertices.reduce((sum, [x]) => sum + x, 0) / vertices.length;
       const cy = vertices.reduce((sum, [, y]) => sum + y, 0) / vertices.length;
-      const meanRadius = vertices
-        .reduce((sum, [x, y]) => sum + Math.hypot(x - cx, y - cy), 0) / vertices.length;
+      const meanRadius =
+        vertices.reduce((sum, [x, y]) => sum + Math.hypot(x - cx, y - cy), 0) / vertices.length;
 
       // The size band spans 40..180 percent of baseRadius 4 (GEN-009). The
       // silhouette's mean vertex radius is scale * ~0.85 (rocky unit shapes),
@@ -323,9 +322,7 @@ describe('asteroid belt', () => {
 
   it('renders asteroid bodies on both serializations', () => {
     // Legacy no-config path keeps the historical <use>-per-rock form.
-    expect(
-      parse(belt()).querySelectorAll('use[data-role="asteroid"]').length,
-    ).toBeGreaterThan(0);
+    expect(parse(belt()).querySelectorAll('use[data-role="asteroid"]').length).toBeGreaterThan(0);
 
     // The authored path is baked (GEN-026): silhouette subpaths are the rocks.
     const baked = parse(
@@ -337,8 +334,9 @@ describe('asteroid belt', () => {
         period: 77,
       }),
     );
-    const subpaths = [...baked.querySelectorAll('[data-role="asteroid-silhouettes"]')]
-      .flatMap((path) => (path.getAttribute('d') ?? '').match(/M/g) ?? []);
+    const subpaths = [...baked.querySelectorAll('[data-role="asteroid-silhouettes"]')].flatMap(
+      (path) => (path.getAttribute('d') ?? '').match(/M/g) ?? [],
+    );
 
     expect(subpaths.length).toBe(12);
   });
@@ -372,9 +370,7 @@ describe('asteroid belt', () => {
   });
 
   it('produces a structurally sound fragment with resolved references', () => {
-    const report = inspectStructure(
-      `<svg xmlns="http://www.w3.org/2000/svg">${belt()}</svg>`,
-    );
+    const report = inspectStructure(`<svg xmlns="http://www.w3.org/2000/svg">${belt()}</svg>`);
 
     expect(report.violations).toEqual([]);
   });
@@ -382,9 +378,7 @@ describe('asteroid belt', () => {
 
 describe('comets', () => {
   it('renders at least one comet', () => {
-    expect(parse(comets()).querySelectorAll('g[data-role="comet"]').length).toBeGreaterThan(
-      0,
-    );
+    expect(parse(comets()).querySelectorAll('g[data-role="comet"]').length).toBeGreaterThan(0);
   });
 
   it('crosses the full scene from off-screen to off-screen', () => {
@@ -399,9 +393,7 @@ describe('comets', () => {
 
   it('aligns each comet to its direction of travel', () => {
     expect(
-      parse(comets())
-        .querySelector('g[data-role="comet"] animateMotion')
-        ?.getAttribute('rotate'),
+      parse(comets()).querySelector('g[data-role="comet"] animateMotion')?.getAttribute('rotate'),
     ).toBe('auto');
   });
 
@@ -413,9 +405,7 @@ describe('comets', () => {
   });
 
   it('produces a structurally sound fragment with resolved references', () => {
-    const report = inspectStructure(
-      `<svg xmlns="http://www.w3.org/2000/svg">${comets()}</svg>`,
-    );
+    const report = inspectStructure(`<svg xmlns="http://www.w3.org/2000/svg">${comets()}</svg>`);
 
     expect(report.violations).toEqual([]);
   });

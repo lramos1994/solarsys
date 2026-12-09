@@ -77,7 +77,10 @@ test.describe('control deck density budget (CD-001)', () => {
   test('the default scene fits the desktop control pane without internal scroll', async ({
     page,
   }, testInfo) => {
-    test.skip(isMobileProject(testInfo), 'Desktop density assertions do not run under mobile emulation.');
+    test.skip(
+      isMobileProject(testInfo),
+      'Desktop density assertions do not run under mobile emulation.',
+    );
 
     await page.setViewportSize(DESKTOP);
     await page.goto('/');
@@ -92,7 +95,10 @@ test.describe('control deck density budget (CD-001)', () => {
   });
 
   test('the default scene stays within a bounded narrow scroll', async ({ page }, testInfo) => {
-    test.skip(!isMobileProject(testInfo), 'The bounded narrow-scroll assertion runs in the mobile project only.');
+    test.skip(
+      !isMobileProject(testInfo),
+      'The bounded narrow-scroll assertion runs in the mobile project only.',
+    );
 
     await page.setViewportSize(MOBILE);
     await page.goto('/');
@@ -104,7 +110,10 @@ test.describe('control deck density budget (CD-001)', () => {
   });
 
   test('density never suppresses a control', async ({ page }, testInfo) => {
-    test.skip(isMobileProject(testInfo), 'Desktop density assertions do not run under mobile emulation.');
+    test.skip(
+      isMobileProject(testInfo),
+      'Desktop density assertions do not run under mobile emulation.',
+    );
 
     await page.setViewportSize(DESKTOP);
     await page.goto('/');
@@ -135,7 +144,10 @@ test.describe('control deck density budget (CD-001)', () => {
   });
 
   test('the orbital distance control stays in the deck', async ({ page }, testInfo) => {
-    test.skip(isMobileProject(testInfo), 'Desktop density assertions do not run under mobile emulation.');
+    test.skip(
+      isMobileProject(testInfo),
+      'Desktop density assertions do not run under mobile emulation.',
+    );
 
     await page.setViewportSize(DESKTOP);
     await page.goto('/');
@@ -157,8 +169,13 @@ test.describe('control deck density budget (CD-001)', () => {
 });
 
 test.describe('wider control deck (CD-005)', () => {
-  test('uses the allocated desktop column without taking preview width', async ({ page }, testInfo) => {
-    test.skip(isMobileProject(testInfo), 'Desktop density assertions do not run under mobile emulation.');
+  test('uses the allocated desktop column without taking preview width', async ({
+    page,
+  }, testInfo) => {
+    test.skip(
+      isMobileProject(testInfo),
+      'Desktop density assertions do not run under mobile emulation.',
+    );
 
     await page.setViewportSize(DESKTOP);
     await page.goto('/');
@@ -176,8 +193,13 @@ test.describe('wider control deck (CD-005)', () => {
 });
 
 test.describe('collapsed instrument groups (CD-002)', () => {
-  test('a collapsed planet group measures no more than a summary row', async ({ page }, testInfo) => {
-    test.skip(isMobileProject(testInfo), 'Desktop density assertions do not run under mobile emulation.');
+  test('a collapsed planet group measures no more than a summary row', async ({
+    page,
+  }, testInfo) => {
+    test.skip(
+      isMobileProject(testInfo),
+      'Desktop density assertions do not run under mobile emulation.',
+    );
 
     await page.setViewportSize(DESKTOP);
     await page.goto('/');
@@ -196,17 +218,20 @@ test.describe('collapsed instrument groups (CD-002)', () => {
       await disclosure.click();
     }
 
-    const collapsedHeight = await group.evaluate(
-      (node) => node.getBoundingClientRect().height,
-    );
+    const collapsedHeight = await group.evaluate((node) => node.getBoundingClientRect().height);
 
     expect(collapsedHeight).toBeLessThanOrEqual(COLLAPSED_GROUP_CEILING);
   });
 });
 
 test.describe('error space is allocated on demand (CD-006)', () => {
-  test('empty error slots contribute no height in the initial state', async ({ page }, testInfo) => {
-    test.skip(isMobileProject(testInfo), 'Desktop density assertions do not run under mobile emulation.');
+  test('empty error slots contribute no height in the initial state', async ({
+    page,
+  }, testInfo) => {
+    test.skip(
+      isMobileProject(testInfo),
+      'Desktop density assertions do not run under mobile emulation.',
+    );
 
     await page.setViewportSize(DESKTOP);
     await page.goto('/');
@@ -219,8 +244,13 @@ test.describe('error space is allocated on demand (CD-006)', () => {
 });
 
 test.describe('the moon sub-group is compact (CX-012)', () => {
-  test('moon controls occupy no more than one row per control with visible sliders', async ({ page }, testInfo) => {
-    test.skip(isMobileProject(testInfo), 'Desktop density assertions do not run under mobile emulation.');
+  test('moon controls occupy no more than one row per control with visible sliders', async ({
+    page,
+  }, testInfo) => {
+    test.skip(
+      isMobileProject(testInfo),
+      'Desktop density assertions do not run under mobile emulation.',
+    );
 
     await page.setViewportSize(DESKTOP);
     await page.goto('/');

@@ -96,9 +96,7 @@ describe('scene layering order', () => {
 
 describe('complete scene integrity', () => {
   it('renders every layer in a full scene', () => {
-    const { document } = parseHTML(
-      `<html><body>${generateScene(PARAMS, 42)}</body></html>`,
-    );
+    const { document } = parseHTML(`<html><body>${generateScene(PARAMS, 42)}</body></html>`);
 
     expect(document.querySelectorAll('[data-role="nebula"]').length).toBeGreaterThan(0);
     expect(document.querySelectorAll('[data-role="star"]').length).toBeGreaterThan(0);

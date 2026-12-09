@@ -1,26 +1,31 @@
 import './styles.css';
 import {
+  beltSummaryText,
   CANVAS_PRESETS,
   controlsMarkup,
   CUSTOM_PRESET,
   DEFAULT_INPUT,
+  distanceText,
   presetFor,
   randomPlanet,
   readControls,
+  ringSummaryText,
   type RawSceneControls,
 } from './controls';
+import { createPlanetDialogController } from './dialog';
 import { downloadSvg } from './download';
+import { renderErrors } from './errors';
 import { icon } from './icons';
+import { createOrbitOverlay } from './overlay';
 import {
   applyPlayback,
   playbackActionLabel,
   prefersReducedMotion,
   type PlaybackState,
 } from './playback';
+import { decodeSceneHash, encodeSceneHash, SCENE_PRESETS, scenePresetFor } from './share';
 import { createSceneStore } from './store';
-import { CANVAS_MARGIN } from '../generator/document';
-import { generatePlanetPreview } from '../generator/preview';
-import { validateScene, type RawSceneInput } from './validation';
+import type { RawSceneInput } from './validation';
 
 /**
  * Test seam. The interaction suite drives the production bundle, where module
@@ -43,38 +48,6 @@ function withFixedSeed(controls: RawSceneControls): RawSceneInput {
 }
 
 /**
- * Maps a validator error field to its `data-control` name (CX-004). Planet
- * distance errors carry field `orbitDistance` (the bound) or `distanceForm`
- * (the arity check); both resolve to the single `planetDistance` control.
- */
-const CONTROL_FOR_FIELD: Record<string, string> = {
-  canvasWidth: 'canvasWidth',
-  canvasHeight: 'canvasHeight',
-  palette: 'palette',
-  sunType: 'sunType',
-  planetSize: 'planetSize',
-  orbitDistance: 'planetDistance',
-  distanceForm: 'planetDistance',
-  orbitLeft: 'orbitLeft',
-  orbitTop: 'orbitTop',
-  orbitRight: 'orbitRight',
-  orbitBottom: 'orbitBottom',
-  moonSize: 'moonSize',
-  moonDistance: 'moonDistance',
-  moonPeriod: 'moonPeriod',
-  ringType: 'ringType',
-  ringSize: 'ringSize',
-  ringInclination: 'ringInclination',
-  asteroidCount: 'asteroidCount',
-  asteroidInnerRadius: 'asteroidInnerRadius',
-  asteroidOuterRadius: 'asteroidOuterRadius',
-  asteroidSize: 'asteroidSize',
-  asteroidPeriod: 'asteroidPeriod',
-  asteroidRadiusRelation: 'asteroidOuterRadius',
-  beltType: 'beltType',
-};
-
-/**
  * Application shell (CTL-001, CTL-002, CTL-007).
  *
  * The generator stays DOM-free (D-18, D-21); this module owns the DOM. It
@@ -82,45 +55,40 @@ const CONTROL_FOR_FIELD: Record<string, string> = {
  * and renders whatever the store decides — including leaving the preview alone
  * when a submission was rejected.
  */
-
 export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INPUT): void {
   const store = createSceneStore();
 
-  // Expose the generator call counter for the interaction suite (WAL-006,
-  // task 4.3). Assigned before the first submit so a test can read a stable
-  // count across an export.
   window.__solarsysGenerationCount = () => store.getGenerationCount();
 
-  /**
-   * Collapsed planet indices (CD-002, D-204, D-211).
-   *
-   * This lives here rather than in the DOM because the form is rebuilt
-   * wholesale with `innerHTML` on every structural change — a moon toggle, a
-   * planet add or remove, a new seed. State held in a `<details open>`
-   * attribute would be destroyed by each of those rebuilds, silently expanding
-   * every group. It is presentation-only: it never enters `RawSceneInput`,
-   * never reaches the validator, and never reaches the generator.
-   *
-   * The deck OPENS with the first planet expanded and the rest collapsed
-   * (D-211). Measured with every planet expanded the form is 960px, still over
-   * the 620px budget; the collapse mechanism only pays for itself if the
-   * default state uses it. The first planet stays open so the surface is
-   * self-explanatory — a user sees what a planet instrument contains without
-   * having to discover the disclosure first.
-   */
+  // Presentation-only disclosure state (CD-002, CD-007, D-204, D-211).
   const collapsedPlanets = new Set<number>(
     initial.planets.map((_, index) => index).filter((index) => index > 0),
   );
-  // Nested disclosure state (CD-007). Like the outer collapse state, these
-  // live in mountApp because the form is rebuilt wholesale with innerHTML.
   const ringOpenPlanets = new Set<number>();
   let beltOpen = false;
+  const initialScenePreset = scenePresetFor(initial);
+
+  const scenePresetOptions = [
+    `<option value="${CUSTOM_PRESET}"${initialScenePreset === CUSTOM_PRESET ? ' selected' : ''}>Custom</option>`,
+    ...SCENE_PRESETS.map(
+      (preset) =>
+        `<option value="${preset.id}"${preset.id === initialScenePreset ? ' selected' : ''}>` +
+        `${preset.label}</option>`,
+    ),
+  ].join('');
 
   root.innerHTML =
     `<div class="app-shell">` +
     `<aside class="controls-pane" data-role="instrument-controls" aria-label="Instrument configuration">` +
     `<header class="pane-heading">` +
+    `<div class="pane-heading-top">` +
     `<p class="eyebrow">SolarSys / Control deck</p>` +
+    `<nav class="pane-links" aria-label="Project links">` +
+    `<a href="./architecture/">${icon('layers')}<span>Architecture</span></a>` +
+    `<a href="https://github.com/lramos1994/solarsys" target="_blank" rel="noopener noreferrer">` +
+    `${icon('code')}<span>GitHub</span></a>` +
+    `</nav>` +
+    `</div>` +
     `<h1>Scene instruments</h1>` +
     `<p>Calibrate the system, then observe the generated artefact.</p>` +
     `</header>` +
@@ -134,6 +102,11 @@ export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INP
     `<p class="eyebrow">Live observatory</p><h2>Generated scene</h2>` +
     `</div>` +
     `<div class="stage-actions" data-role="instrument-actions" aria-label="Scene actions">` +
+    `<select data-preset="scene" aria-label="Scene preset">${scenePresetOptions}</select>` +
+    `<button type="button" data-action="copy-share-link">` +
+    `${icon('share')}<span data-role="share-label">Copy link</span></button>` +
+    `<button type="button" data-action="reset-scene">` +
+    `${icon('reset')}<span>Reset</span></button>` +
     `<button type="button" data-action="toggle-playback">` +
     `${icon('pause')}<span data-role="playback-label">Pause animation</span></button>` +
     `<button type="button" data-action="download-svg">` +
@@ -162,16 +135,11 @@ export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INP
 
   const form = root.querySelector<HTMLFormElement>('#controls');
   const preview = root.querySelector<HTMLElement>('#preview');
-  const overlay = root.querySelector<SVGSVGElement>('[data-role="orbit-emphasis"]');
-  const overlayPath = root.querySelector<SVGPathElement>('[data-role="active-orbit-path"]');
-  const moonOrbitPath = root.querySelector<SVGPathElement>('[data-role="active-moon-orbit-path"]');
-  const planetHighlight = root.querySelector<SVGCircleElement>('[data-role="active-planet-highlight"]');
-  const beltBand = root.querySelector<SVGGElement>('[data-role="belt-band"]');
-  const beltBandInner = root.querySelector<SVGEllipseElement>('[data-role="belt-band-inner"]');
-  const beltBandOuter = root.querySelector<SVGEllipseElement>('[data-role="belt-band-outer"]');
-  const beltBandCentre = root.querySelector<SVGEllipseElement>('[data-role="belt-band-centre"]');
+  const overlaySvg = root.querySelector<SVGSVGElement>('[data-role="orbit-emphasis"]');
   const errorList = root.querySelector<HTMLElement>('[data-role="errors"]');
-
+  const scenePresetSelect = root.querySelector<HTMLSelectElement>('[data-preset="scene"]');
+  const shareButton = root.querySelector<HTMLButtonElement>('[data-action="copy-share-link"]');
+  const resetButton = root.querySelector<HTMLButtonElement>('[data-action="reset-scene"]');
   const downloadButton = root.querySelector<HTMLButtonElement>('[data-action="download-svg"]');
   const playbackButton = root.querySelector<HTMLButtonElement>('[data-action="toggle-playback"]');
   const notice = root.querySelector<HTMLElement>('[data-role="reduced-motion-notice"]');
@@ -180,6 +148,9 @@ export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INP
     !form ||
     !preview ||
     !errorList ||
+    !scenePresetSelect ||
+    !shareButton ||
+    !resetButton ||
     !downloadButton ||
     !playbackButton ||
     !notice
@@ -188,425 +159,45 @@ export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INP
   }
 
   let rendered: string | null = null;
-
-  /** Planet indices currently carrying a validation error (CD-004). */
   let erroringPlanets: ReadonlySet<number> = new Set<number>();
 
-  // Orbit emphasis (CX-016, UI-009): a preview-only, app-owned overlay that
-  // mirrors the active orbit's geometry. The active index is presentation
-  // state only — it never reaches the store, the validator, or the exported
-  // bytes. Focus wins over hover.
-  let hoveredPlanet: number | null = null;
-  let focusedPlanet: number | null = null;
-
-  // Belt band emphasis (CX-019): the asteroid belt's inner/outer radii drawn
-  // as dashed ellipses. Independent of the planet emphasis; likewise app-owned
-  // chrome that never touches the stored string.
-  let hoveredBelt = false;
-  let focusedBelt = false;
-
-  // Dialog lifecycle state (CX-020, design §6): the open planet's index and
-  // its opener live here, never in the DOM, and remap on removal. `openDialog`
-  // tracks the live dialog element so a `close` event from a dialog the
-  // rebuild already destroyed is never mistaken for a user close.
-  let openDialogIndex: number | null = null;
-  let dialogOpener: Element | null = null;
-  let openDialog: HTMLDialogElement | null = null;
-
-  /** Handle of the per-frame motion loop; null while no emphasis is active. */
-  let orbitMotionFrame: number | null = null;
-
-  /** Resolve a planet index to its generated body group (document order). */
-  function planetGroupAt(index: number): SVGGElement | null {
-    return preview!.querySelectorAll<SVGGElement>('[data-role="planet"]')[index] ?? null;
-  }
-
-  /** Stop the per-frame motion tracking (idle when nothing is emphasized). */
-  function stopOrbitMotion(): void {
-    if (orbitMotionFrame !== null) {
-      cancelAnimationFrame(orbitMotionFrame);
-      orbitMotionFrame = null;
-    }
-  }
-
-  /**
-   * Copy the emphasized planet's current body centre into the overlay. The body
-   * is animated by SMIL `animateMotion`, so its rendered position is read every
-   * frame through `getBoundingClientRect()` — the same positional mechanism the
-   * reduced-motion suite trusts — and mapped back into overlay viewBox
-   * coordinates via the fraction of the generated scene box.
-   */
-  function syncOrbitMotion(active: number): boolean {
-    const generated = preview!.querySelector<SVGSVGElement>('svg');
-    const planet = planetGroupAt(active);
-
-    if (generated === null || planet === null) {
-      return false;
-    }
-
-    const body = planet.querySelector<SVGCircleElement>('[data-role="planet-body"]');
-    const box = (body ?? planet).getBoundingClientRect();
-    const svgBox = generated.getBoundingClientRect();
-    const fx = (box.left + box.width / 2 - svgBox.left) / svgBox.width;
-    const fy = (box.top + box.height / 2 - svgBox.top) / svgBox.height;
-
-    const viewBox = overlay!.viewBox.baseVal;
-    const cx = viewBox.x + fx * viewBox.width;
-    const cy = viewBox.y + fy * viewBox.height;
-
-    if (planetHighlight !== null) {
-      planetHighlight.setAttribute('cx', String(cx));
-      planetHighlight.setAttribute('cy', String(cy));
-    }
-
-    if (moonOrbitPath !== null && moonOrbitPath.hasAttribute('d')) {
-      moonOrbitPath.setAttribute('transform', `translate(${cx} ${cy})`);
-    }
-
-    return true;
-  }
-
-  function startOrbitMotion(): void {
-    if (orbitMotionFrame !== null) {
-      return;
-    }
-
-    const tick = (): void => {
-      orbitMotionFrame = null;
-
-      const active = orbitActivePlanet();
-
-      if (active !== null && syncOrbitMotion(active)) {
-        orbitMotionFrame = requestAnimationFrame(tick);
-      }
-    };
-
-    orbitMotionFrame = requestAnimationFrame(tick);
-  }
-
-  /** The planet index to emphasize, with editable-control focus winning over hover. */
-  function orbitActivePlanet(): number | null {
-    return focusedBelt ? null : (focusedPlanet ?? hoveredPlanet);
-  }
-
-  /** Whether the belt band should be drawn (focus wins over hover, CX-019). */
-  function beltEmphasisActive(): boolean {
-    return focusedBelt || (focusedPlanet === null && hoveredBelt);
-  }
-
-  /** Hide the belt band and forget its geometry. */
-  function clearBeltBand(): void {
-    if (beltBand === null) {
-      return;
-    }
-
-    beltBand.style.display = 'none';
-
-    for (const ellipse of [beltBandInner, beltBandOuter, beltBandCentre]) {
-      ellipse?.removeAttribute('cx');
-      ellipse?.removeAttribute('cy');
-      ellipse?.removeAttribute('rx');
-      ellipse?.removeAttribute('ry');
-    }
-  }
-
-  /**
-   * Draw the belt's inner and outer band as dashed ellipses derived from the
-   * authored radii. The overlay already matches the generated scene's viewBox
-   * and box, so the band is drawn in viewBox coordinates: the belt is centred
-   * on the canvas centre (offset by the document shell's content margin) with
-   * semi-axes of `canvasHalf * radiusPercent / 100`, mirroring
-   * `renderAsteroidBelt` (CX-019, geometric rather than colour-only).
-   */
-  function drawBeltBand(): void {
-    if (beltBand === null || beltBandInner === null || beltBandOuter === null) {
-      return;
-    }
-
-    const input = readControls(form!);
-    const belt = input.asteroidBelt;
-
-    if (belt === false || belt === undefined) {
-      clearBeltBand();
-      return;
-    }
-
-    const width = Number(input.canvasWidth) || 0;
-    const height = Number(input.canvasHeight) || 0;
-    const offset = CANVAS_MARGIN / 2;
-    const cx = width / 2 + offset;
-    const cy = height / 2 + offset;
-
-    // The band is a circular annulus on the drawable half-extent, matching the
-    // geometry the generator actually renders (GEN-023, CX-019). Resolving per
-    // axis here would redraw the retired ellipse and disagree with the scene.
-    const reference = Math.min(width, height) / 2;
-    const centre = (Number(belt.centrePercent) || 0) * reference / 100;
-    const halfThickness = (Number(belt.thicknessPercent) || 0) * reference / 100 / 2;
-    const inner = centre - halfThickness;
-    const outer = centre + halfThickness;
-
-    for (const [ellipse, radius] of [
-      [beltBandInner, inner],
-      [beltBandOuter, outer],
-    ] as const) {
-      ellipse.setAttribute('cx', String(cx));
-      ellipse.setAttribute('cy', String(cy));
-      ellipse.setAttribute('rx', String(Math.max(0, radius)));
-      ellipse.setAttribute('ry', String(Math.max(0, radius)));
-    }
-
-    // The belt's orbital centre line (CX-023). Distinguished from the band
-    // edges geometrically, never by colour alone.
-    if (beltBandCentre !== null) {
-      beltBandCentre.setAttribute('cx', String(cx));
-      beltBandCentre.setAttribute('cy', String(cy));
-      beltBandCentre.setAttribute('rx', String(Math.max(0, centre)));
-      beltBandCentre.setAttribute('ry', String(Math.max(0, centre)));
-    }
-
-    beltBand.style.display = '';
-  }
-
-  /**
-   * Synchronize the emphasis overlay: the belt band when the belt is hovered or
-   * focused, otherwise the active planet's orbit (CX-016, CX-018, CX-019).
-   * Orbit and belt emphasis are mutually exclusive; focus wins over hover.
-   */
-  function syncOrbitOverlay(): void {
-    if (overlay === null || overlayPath === null) {
-      return;
-    }
-
-    const active = orbitActivePlanet();
-    const showBelt = beltEmphasisActive();
-    const generated = preview!.querySelector<SVGSVGElement>('svg');
-    const orbit = active === null
-      ? null
-      : preview!.querySelector<SVGPathElement>(
-          `path[data-role="orbit"][data-planet-index="${active}"]`,
-        );
-    const orbitInactive = orbit === null || orbit.getAttribute('d') === null;
-
-    if (generated === null || (orbitInactive && !showBelt)) {
-      overlay.style.display = 'none';
-      overlayPath.removeAttribute('d');
-      overlayPath.removeAttribute('transform');
-      moonOrbitPath?.removeAttribute('d');
-      moonOrbitPath?.removeAttribute('transform');
-      planetHighlight?.removeAttribute('cx');
-      planetHighlight?.removeAttribute('cy');
-      planetHighlight?.removeAttribute('r');
-      clearBeltBand();
-      stopOrbitMotion();
-      return;
-    }
-
-    // The overlay is an application-owned sibling of #preview, so it does not
-    // inherit the generated scene's CSS sizing (which is `100%` on narrow
-    // screens and `calc(100vh - 224px)` on desktop). Match the scene's rendered
-    // box exactly, and replay the content offset the generator wraps the scene
-    // in (translate(CANVAS_MARGIN/2, ...)) so the copied geometry lands on the
-    // same pixels as the generated one (UI-009).
-    const surface = overlay.parentElement!;
-    const svgBox = generated.getBoundingClientRect();
-    const surfaceBox = surface.getBoundingClientRect();
-
-    overlay.style.left = `${svgBox.left - surfaceBox.left}px`;
-    overlay.style.top = `${svgBox.top - surfaceBox.top}px`;
-    overlay.style.width = `${svgBox.width}px`;
-    overlay.style.height = `${svgBox.height}px`;
-
-    overlay.setAttribute('viewBox', generated.getAttribute('viewBox') ?? '');
-    overlay.style.display = '';
-
-    if (showBelt) {
-      // Belt emphasis: clear the orbit elements and draw the static band.
-      overlayPath.removeAttribute('d');
-      overlayPath.removeAttribute('transform');
-      moonOrbitPath?.removeAttribute('d');
-      moonOrbitPath?.removeAttribute('transform');
-      planetHighlight?.removeAttribute('cx');
-      planetHighlight?.removeAttribute('cy');
-      planetHighlight?.removeAttribute('r');
-      stopOrbitMotion();
-      drawBeltBand();
-      return;
-    }
-
-    // Orbit emphasis: clear the belt band and copy the orbit geometry.
-    clearBeltBand();
-    overlayPath.setAttribute('transform', orbit!.parentElement?.getAttribute('transform') ?? '');
-    overlayPath.setAttribute('d', orbit!.getAttribute('d')!);
-
-    // Moon orbit (CX-018): copy the generated moon-orbit `d` (planet-local,
-    // centred on the body) when the emphasized planet has a moon; clear it
-    // otherwise so a moon-less planet shows no moon emphasis.
-    const planet = planetGroupAt(active!);
-    const moonOrbit =
-      planet?.querySelector<SVGPathElement>('[data-role="moon-orbit"]') ?? null;
-
-    if (moonOrbitPath !== null) {
-      if (moonOrbit !== null && moonOrbit.getAttribute('d') !== null) {
-        moonOrbitPath.setAttribute('d', moonOrbit.getAttribute('d')!);
-        moonOrbitPath.removeAttribute('transform');
-      } else {
-        moonOrbitPath.removeAttribute('d');
-        moonOrbitPath.removeAttribute('transform');
-      }
-    }
-
-    // Planet highlight radius from the generated body circle, scaled beyond the
-    // atmosphere so the selection ring sits clearly outside the planet.
-    if (planetHighlight !== null) {
-      const body = planet?.querySelector<SVGCircleElement>('[data-role="planet-body"]');
-      const radius = Number(body?.getAttribute('r') ?? '0');
-      planetHighlight.setAttribute('r', String(radius * 1.6));
-    }
-
-    // Position the dynamic elements once, then track them while emphasized.
-    if (active !== null && syncOrbitMotion(active)) {
-      startOrbitMotion();
-    }
-  }
-
-  // Reduced motion decides only the STARTING state; the user owns it after
-  // that. The notice explains the pause and retires once it is acted upon.
+  // Reduced motion decides only the STARTING state; the user owns it after that.
   const startsPaused = prefersReducedMotion();
   let playback: PlaybackState = startsPaused ? 'paused' : 'running';
   let explained = startsPaused;
-
-  /**
-   * True while the pointer hovers the control deck (QLT-010). The hover pause
-   * is transient: it never changes the user's explicit `playback` choice or
-   * the state the stage button reports.
-   */
   let controlsHovered = false;
 
-  /** The playback state actually applied: the user's choice, or paused-on-hover. */
   function effectivePlayback(): PlaybackState {
     return playback === 'paused' || controlsHovered ? 'paused' : 'running';
   }
 
-  /** Resolve a planet index to its dialog element. */
-  function dialogFor(index: number): HTMLDialogElement | null {
-    return form!.querySelector<HTMLDialogElement>(
-      `[data-role="planet-dialog"][data-index="${index}"]`,
-    );
-  }
+  const overlay = createOrbitOverlay({
+    form,
+    preview,
+    overlay: overlaySvg,
+  });
 
-  /** Resolve a planet index to its opener ("Edit planet N") button. */
-  function openerFor(index: number): Element | null {
-    return form!.querySelector(`[data-planet="${index}"] [data-action="open-planet-dialog"]`);
-  }
+  const dialog = createPlanetDialogController({
+    form,
+    getSeed: () => store.getState().seed,
+    withFixedSeed,
+    effectivePlayback,
+  });
 
-  /**
-   * Render the isolated preview for the open dialog's planet from the current
-   * control values (GEN-020). Driven by the same validated values as the scene,
-   * so invalid input keeps the last valid preview untouched (CX-020).
-   */
-  function renderDialogPreview(): void {
-    const index = openDialogIndex;
-
-    if (index === null) {
-      return;
-    }
-
-    const dialog = dialogFor(index);
-
-    if (dialog === null) {
-      return;
-    }
-
-    const container = dialog.querySelector<HTMLElement>('[data-role="planet-preview"]');
-
-    if (container === null) {
-      return;
-    }
-
-    const state = store.getState();
-
-    if (state.seed === null) {
-      return;
-    }
-
-    const result = validateScene(withFixedSeed(readControls(form!)));
-
-    if (!result.ok || index >= result.params.planets.length) {
-      return;
-    }
-
-    container.innerHTML = generatePlanetPreview(result.params, state.seed, index);
-    // The isolated preview carries the same SMIL as the scene, so it obeys the
-    // same playback rule (UI-012): under an active reduced-motion preference it
-    // starts paused. Defer one frame, like the main scene, so the pause lands
-    // on the resolved animateMotion mpath rather than the base position.
-    requestAnimationFrame(() => applyPlayback(container, effectivePlayback()));
-  }
-
-  /** A genuine user close: return focus to the opener and forget the state. */
-  function onDialogClose(event: Event): void {
-    if (event.target !== openDialog) {
-      return;
-    }
-
-    openDialogIndex = null;
-    openDialog = null;
-    const opener = dialogOpener;
-    dialogOpener = null;
-
-    if (opener !== null && opener.isConnected) {
-      (opener as HTMLElement).focus();
-    }
-  }
-
-  /** Open a planet's dialog and establish its lifecycle (showModal + preview). */
-  function showDialog(index: number): void {
-    const dialog = dialogFor(index);
-
-    if (dialog === null || dialog.open) {
-      return;
-    }
-
-    dialogOpener = openerFor(index);
-    openDialog = dialog;
-    dialog.addEventListener('close', onDialogClose);
-    dialog.showModal();
-    renderDialogPreview();
-  }
-
-  /**
-   * Re-establish the open dialog after a wholesale rebuild (design §6). The
-   * `open` attribute is a DOM artefact the rebuild destroys, so the recorded
-   * index is re-opened with `showModal()` rather than trusted from markup.
-   */
-  function restoreDialog(): void {
-    if (openDialogIndex === null) {
-      return;
-    }
-
-    showDialog(openDialogIndex);
-  }
-
-  /** Re-render the form, preserving collapse state across the rebuild. */
+  /** Re-render the form, preserving collapse and dialog state across the rebuild. */
   function rebuild(input: RawSceneControls): void {
-    // The wholesale innerHTML replacement destroys any open dialog. Drop the
-    // live reference first so a `close` event from the doomed element is not
-    // mistaken for a user close, then re-open it after the rebuild (design §6).
-    openDialog = null;
+    dialog.prepareRebuild();
     form!.innerHTML = controlsMarkup(input, {
       collapsed: collapsedPlanets,
       ringOpen: ringOpenPlanets,
       beltOpen,
     });
-    restoreDialog();
+    dialog.restore();
   }
 
   function renderPlayback(): void {
     const label = playbackButton!.querySelector<HTMLElement>('[data-role="playback-label"]');
 
-    // Write into the label span, never the button: the button also contains an
-    // icon element that `textContent` would destroy.
     if (label !== null) {
       label.textContent = playbackActionLabel(playback);
     }
@@ -622,128 +213,7 @@ export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INP
     notice!.hidden = !explained;
   }
 
-  function render(): void {
-    const state = store.getState();
-
-    // Compare against what was last WRITTEN, not against `preview.innerHTML`:
-    // the browser re-serialises markup on read, so that comparison never
-    // matches and the preview would be rewritten on every rejection —
-    // restarting every animation timeline (CTL-007).
-    if (state.svg !== null && state.svg !== rendered) {
-      preview!.innerHTML = state.svg;
-      rendered = state.svg;
-      syncOrbitOverlay();
-      // A fresh scene always starts running, so re-assert the effective state.
-      // Defer to the next frame: calling pauseAnimations() synchronously right
-      // after injection freezes the SMIL timeline before the animateMotion
-      // mpath positions resolve, leaving every animated element at its base
-      // position (the top-left corner). One frame lets the timeline resolve so
-      // the pause lands on the resolved, mid-orbit position.
-      requestAnimationFrame(() => applyPlayback(preview!, effectivePlayback()));
-    }
-
-    // Clear previous inline errors and their association (CX-004).
-    for (const element of form!.querySelectorAll('[aria-invalid]')) {
-      element.removeAttribute('aria-invalid');
-    }
-    for (const slot of form!.querySelectorAll('.field-error')) {
-      slot.textContent = '';
-    }
-
-    // Summary list (the aria-live region that announces the rejections).
-    errorList!.innerHTML = state.errors
-      .map((error) => `<li data-field="${error.field}">${error.message}</li>`)
-      .join('');
-
-    // A rejection must never be announced from inside a collapsed group
-    // (CD-004). Two mechanisms cover this, and mutation testing showed only
-    // ONE of them is load-bearing:
-    //
-    //  - the disclosure handler REFUSES to collapse a group holding an error.
-    //    Disabling it turns the CD-004 tests RED; this is the real guard.
-    //  - the expansion below re-opens a group that is somehow closed while
-    //    erroring. Disabling it leaves the suite GREEN, because the guard
-    //    above means the state never arises: a user cannot type into a closed
-    //    group, and a group cannot be closed while it errors.
-    //
-    // It is kept as a cheap invariant backstop for future code paths that
-    // might populate `collapsedPlanets` directly, and is documented as
-    // defensive rather than claimed as verified behaviour.
-    const withErrors = new Set<number>();
-    const ringErrorFields = new Set(['ringType', 'ringSize', 'ringInclination']);
-
-    for (const error of state.errors) {
-      if (error.index !== undefined) {
-        withErrors.add(error.index);
-
-        if (ringErrorFields.has(error.field)) {
-          ringOpenPlanets.add(error.index);
-        }
-      } else if (error.field.startsWith('asteroid') || error.field === 'beltType') {
-        beltOpen = true;
-      }
-    }
-
-    erroringPlanets = withErrors;
-
-    for (const index of withErrors) {
-      collapsedPlanets.delete(index);
-      form!
-        .querySelector<HTMLDetailsElement>(`[data-planet="${index}"]`)
-        ?.setAttribute('open', '');
-    }
-
-    // Inline messages, programmatically associated with their control.
-    for (const error of state.errors) {
-      const control = CONTROL_FOR_FIELD[error.field];
-
-      if (control === undefined) {
-        continue;
-      }
-
-      const selector =
-        error.index !== undefined
-          ? `[data-planet="${error.index}"] [data-control="${control}"]`
-          : `[data-control="${control}"]`;
-      const input = form!.querySelector<HTMLInputElement>(selector);
-
-      if (input === null) {
-        continue;
-      }
-
-      input.setAttribute('aria-invalid', 'true');
-
-      // `aria-describedby` is a token LIST: a proportional control also points
-      // at its unit description (CX-022). Take the error slot specifically, or
-      // the message silently lands nowhere and the field looks valid.
-      const describedBy = input.getAttribute('aria-describedby') ?? '';
-      const errorId = describedBy
-        .split(/\s+/)
-        .find((token) => token.endsWith('-error'));
-      const slot = errorId === undefined
-        ? null
-        : form!.querySelector<HTMLElement>(`#${errorId}`);
-
-      if (slot !== null) {
-        slot.textContent = error.message;
-      }
-    }
-
-    renderDerived();
-    renderPlayback();
-    renderDialogPreview();
-  }
-
-  /**
-   * Refresh display that is DERIVED from control values rather than typed into
-   * them: each collapsed group's summary (CD-003) and the canvas preset state
-   * (CX-010).
-   *
-   * These cannot wait for the next wholesale form rebuild. An ordinary edit —
-   * typing a size, dragging a range — never rebuilds the form, so without this
-   * the summary would keep showing a stale value and the preset would keep
-   * claiming a size the user has since changed.
-   */
+  /** Refresh derived summaries and preset selectors from live control values. */
   function renderDerived(): void {
     const current = readControls(form!);
 
@@ -756,6 +226,7 @@ export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INP
 
       const size = scope.querySelector<HTMLElement>('[data-role="summary-size"]');
       const distance = scope.querySelector<HTMLElement>('[data-role="summary-distance"]');
+      const ringSummary = scope.querySelector<HTMLElement>('[data-role="ring-summary"]');
 
       if (size !== null) {
         const description = `Planet size: ${planet.size}% of the scene radius`;
@@ -766,50 +237,71 @@ export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INP
       }
 
       if (distance !== null) {
-        const rawDistance = planet.distance;
-        let text: string;
-
-        if (typeof rawDistance === 'string') {
-          text = rawDistance;
-        } else if (rawDistance.mode === 'scalar') {
-          text = rawDistance.value;
-        } else {
-          const extents = [
-            rawDistance.left,
-            rawDistance.top,
-            rawDistance.right,
-            rawDistance.bottom,
-          ].map(Number);
-          text = `${Math.min(...extents)}–${Math.max(...extents)}`;
-        }
-
+        const text = distanceText(planet.distance);
         const description = `Orbital distance: ${text}% of the scene radius`;
 
         distance.textContent = `Orbit ${text}%`;
         distance.setAttribute('title', description);
         distance.setAttribute('aria-label', description);
       }
+
+      if (ringSummary !== null) {
+        ringSummary.textContent = ringSummaryText(planet.ring);
+      }
     });
 
-    const preset = form!.querySelector<HTMLSelectElement>('[data-preset="canvas"]');
+    const beltSummary = form!.querySelector<HTMLElement>('[data-role="belt-summary"]');
 
-    if (preset !== null) {
-      preset.value = presetFor(current.canvasWidth, current.canvasHeight);
+    if (beltSummary !== null) {
+      beltSummary.textContent = beltSummaryText(current.asteroidBelt);
     }
+
+    const canvasPreset = form!.querySelector<HTMLSelectElement>('[data-preset="canvas"]');
+
+    if (canvasPreset !== null) {
+      canvasPreset.value = presetFor(current.canvasWidth, current.canvasHeight);
+    }
+
+    scenePresetSelect!.value = scenePresetFor(current);
+  }
+
+  function render(): void {
+    const state = store.getState();
+
+    // Compare against last WRITTEN string so rejected submissions never rewrite
+    // the preview or restart SMIL timelines (CTL-007).
+    if (state.svg !== null && state.svg !== rendered) {
+      preview!.innerHTML = state.svg;
+      rendered = state.svg;
+      overlay.sync();
+      requestAnimationFrame(() => applyPlayback(preview!, effectivePlayback()));
+    }
+
+    erroringPlanets = renderErrors({
+      form: form!,
+      errorList: errorList!,
+      errors: state.errors,
+      collapsedPlanets,
+      ringOpenPlanets,
+      setBeltOpen: (open) => {
+        beltOpen = open;
+      },
+    });
+
+    renderDerived();
+    renderPlayback();
+    dialog.renderPreview();
   }
 
   store.subscribe(render);
 
-  /** Quiet period (ms) over which continuous edits coalesce into one submit. */
   const DEBOUNCE_MS = 150;
-
   let debounceTimer: number | null = null;
 
   function submitNow(): void {
     store.submit(withFixedSeed(readControls(form!)));
   }
 
-  /** Immediate submit; cancels any pending debounced submit (CX-017). */
   function submit(): void {
     if (debounceTimer !== null) {
       window.clearTimeout(debounceTimer);
@@ -819,7 +311,6 @@ export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INP
     submitNow();
   }
 
-  /** Coalesced submit for continuous edits (range drags, keyboard stepping). */
   function submitDebounced(): void {
     if (debounceTimer !== null) {
       window.clearTimeout(debounceTimer);
@@ -831,20 +322,24 @@ export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INP
     }, DEBOUNCE_MS);
   }
 
+  function applySceneControls(controls: RawSceneControls): void {
+    collapsedPlanets.clear();
+    controls.planets.forEach((_, index) => {
+      if (index > 0) {
+        collapsedPlanets.add(index);
+      }
+    });
+    ringOpenPlanets.clear();
+    beltOpen = false;
+    dialog.reset();
+    overlay.reset();
+    rebuild(controls);
+    submit();
+  }
+
   form.addEventListener('change', (event) => {
     const target = event.target;
 
-    /*
-     * Canvas dimension presets (CX-010, D-208). The preset writes into the
-     * existing width and height controls and is never read as a parameter, so
-     * `readControls` and the validator are untouched by its existence.
-     *
-     * This is handled HERE, ahead of the generic submit, rather than in a
-     * second `change` listener: a separate listener runs after this one, and
-     * this one's `submit()` re-renders derived display — which resets the
-     * select back to the value it had before the user changed it. The second
-     * listener would then read the reset value and do nothing.
-     */
     if (target instanceof HTMLSelectElement && target.dataset.preset === 'canvas') {
       if (target.value === CUSTOM_PRESET) {
         return;
@@ -866,8 +361,6 @@ export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INP
       return;
     }
 
-    // Orbit-mode radios convert scalar <-> custom in place and rebuild the
-    // planet's distance form (CX-014, CTL-002).
     if (target instanceof HTMLInputElement && target.dataset.orbitMode !== undefined) {
       const group = target.closest<HTMLElement>('[data-planet]');
       const index = Number(group?.dataset.planet);
@@ -878,7 +371,7 @@ export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INP
         if (target.dataset.orbitMode === 'custom') {
           const scalar =
             group!.querySelector<HTMLInputElement>('[data-control="planetDistance"]')?.value ??
-            '150';
+            '50';
 
           input.planets[index]!.distance = {
             mode: 'custom',
@@ -889,7 +382,7 @@ export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INP
           };
         } else {
           const left =
-            group!.querySelector<HTMLInputElement>('[data-control="orbitLeft"]')?.value ?? '150';
+            group!.querySelector<HTMLInputElement>('[data-control="orbitLeft"]')?.value ?? '50';
 
           input.planets[index]!.distance = { mode: 'scalar', value: left };
         }
@@ -901,15 +394,10 @@ export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INP
       return;
     }
 
-    // Moon fields are conditional. Rebuild the controls from the just-edited
-    // raw input when the checkbox toggles, then use the same validated submit
-    // path as every other field update.
     if (target instanceof HTMLInputElement && target.dataset.control === 'moonEnabled') {
       rebuild(readControls(form));
     }
 
-    // Ring and belt toggles reveal or hide their nested detail groups, keeping
-    // the nested disclosure state app-owned across the rebuild (CD-007).
     if (target instanceof HTMLInputElement && target.dataset.control === 'ringEnabled') {
       const index = Number(target.closest<HTMLElement>('[data-planet]')?.dataset.planet);
 
@@ -930,14 +418,6 @@ export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INP
     submit();
   });
 
-  /**
-   * Live synchronization for the paired controls (CX-001, CX-010).
-   *
-   * `input` rather than `change` so dragging a range updates the scene as it
-   * moves. Both branches write into the authoritative `data-control` element
-   * and then go through the ordinary validated submit path — neither clamps,
-   * and neither bypasses the validator.
-   */
   form.addEventListener('input', (event) => {
     const target = event.target;
 
@@ -945,7 +425,6 @@ export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INP
       return;
     }
 
-    // Range moved: write its value into the number input that owns the hook.
     const partnerId = target.dataset.rangeFor;
 
     if (partnerId !== undefined) {
@@ -959,9 +438,6 @@ export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INP
       return;
     }
 
-    // Number typed: move its range partner, but only when the typed value is
-    // representable. An out-of-range value must still reach the validator
-    // (CTL-007), so it is submitted regardless of what the range can show.
     if (target.dataset.control !== undefined && target.id !== '') {
       const range = form.querySelector<HTMLInputElement>(
         `[data-range-for="${CSS.escape(target.id)}"]`,
@@ -973,15 +449,6 @@ export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INP
     }
   });
 
-  /**
-   * Disclosure (CD-002, D-210). Toggling a group is presentation only: it does
-   * NOT resubmit and does NOT regenerate, so the previewed scene and the seed
-   * are byte-identical across a toggle.
-   *
-   * `toggle` is used rather than `click` because `<details>` fires it for both
-   * pointer and keyboard actuation, and it reports the state the element has
-   * actually reached rather than the gesture that was attempted.
-   */
   form.addEventListener(
     'toggle',
     (event) => {
@@ -991,8 +458,6 @@ export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INP
         return;
       }
 
-      // Nested Ring/Belt detail groups keep their open state app-owned so a
-      // wholesale rebuild re-renders them exactly as the user left them (CD-007).
       if (group.classList.contains('authored-group')) {
         const planet = group.closest<HTMLElement>('[data-planet]');
 
@@ -1017,8 +482,6 @@ export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INP
         return;
       }
 
-      // A group holding a validation error stays open (CD-004): its inline
-      // message must never be announced from inside a collapsed group.
       if (!group.open && erroringPlanets.has(index)) {
         group.open = true;
 
@@ -1031,17 +494,9 @@ export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INP
         collapsedPlanets.add(index);
       }
     },
-    // `toggle` does not bubble, so the listener must capture.
     true,
   );
 
-  // Pointer hover and keyboard focus both emphasize the matching orbit; the
-  // overlay is updated without any submit or regeneration (CX-016, UI-009).
-  //
-  // `isEditableTarget` (input/select/button/label) is shared with the hover
-  // pause below: a disclosure summary is NOT editable, so its keyboard focus
-  // does not establish the "focus wins over hover" precedence (CX-018) — it
-  // must not lock the emphasis to the toggled planet.
   const EDITABLE_CONTROL = 'input, select, button, label';
 
   function isEditableTarget(target: EventTarget | null): boolean {
@@ -1053,9 +508,15 @@ export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INP
     const group = target?.closest?.('[data-planet]') ?? null;
     const belt = target?.closest?.('[data-role="asteroid-belt-group"]') ?? null;
 
-    hoveredPlanet = group === null ? null : Number((group as HTMLElement).dataset.planet);
-    hoveredBelt = belt !== null;
-    syncOrbitOverlay();
+    overlay.setHovered(
+      group === null ? null : Number((group as HTMLElement).dataset.planet),
+      belt !== null,
+    );
+
+    if (isEditableTarget(event.target)) {
+      controlsHovered = true;
+      applyPlayback(preview, effectivePlayback());
+    }
   });
 
   form.addEventListener('pointerout', (event) => {
@@ -1063,15 +524,12 @@ export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INP
     const group = target?.closest?.('[data-planet]') ?? null;
     const belt = target?.closest?.('[data-role="asteroid-belt-group"]') ?? null;
 
-    if (belt !== null) {
-      hoveredBelt = false;
-    }
+    overlay.clearHovered(group !== null, belt !== null);
 
-    if (group !== null) {
-      hoveredPlanet = null;
+    if (isEditableTarget(event.target)) {
+      controlsHovered = false;
+      applyPlayback(preview, effectivePlayback());
     }
-
-    syncOrbitOverlay();
   });
 
   form.addEventListener('focusin', (event) => {
@@ -1082,9 +540,10 @@ export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INP
     const target = event.target as Element;
     const group = target.closest('[data-planet]');
 
-    focusedPlanet = group === null ? null : Number((group as HTMLElement).dataset.planet);
-    focusedBelt = target.closest('[data-role="asteroid-belt-group"]') !== null;
-    syncOrbitOverlay();
+    overlay.setFocused(
+      group === null ? null : Number((group as HTMLElement).dataset.planet),
+      target.closest('[data-role="asteroid-belt-group"]') !== null,
+    );
   });
 
   form.addEventListener('focusout', (event) => {
@@ -1092,23 +551,19 @@ export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INP
       return;
     }
 
-    focusedPlanet = null;
-    focusedBelt = false;
-    syncOrbitOverlay();
+    overlay.clearFocused();
   });
 
   form.addEventListener('click', (event) => {
-    const button = event.target instanceof Element
-      ? event.target.closest<HTMLButtonElement>('button[data-action]')
-      : null;
+    const button =
+      event.target instanceof Element
+        ? event.target.closest<HTMLButtonElement>('button[data-action]')
+        : null;
 
     if (!button) {
       return;
     }
 
-    // Belt detail disclosure is a plain button so it can share one row with
-    // the enable toggle without the summary/checkbox activation conflict
-    // (CD-007, CX-015).
     if (button.dataset.action === 'toggle-belt-details') {
       beltOpen = !beltOpen;
       rebuild(readControls(form));
@@ -1116,34 +571,27 @@ export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INP
       return;
     }
 
-    // Open/close the per-planet dialog (CX-020). Opening records the index in
-    // mountApp state and lets `showDialog` own the focus trap; closing goes
-    // through the native `close` event so focus return is handled in one place.
     if (button.dataset.action === 'open-planet-dialog') {
       const index = Number(button.dataset.index);
 
       if (Number.isInteger(index)) {
-        openDialogIndex = index;
-        showDialog(index);
+        dialog.open(index);
       }
 
       return;
     }
 
     if (button.dataset.action === 'close-planet-dialog') {
-      openDialog?.close();
+      dialog.close();
 
       return;
     }
 
     const input = readControls(form);
-
     let planets: readonly RawSceneControls['planets'][number][];
 
     if (button.dataset.action === 'add-planet') {
       planets = [...input.planets, randomPlanet()];
-      // A newly added planet is always expanded (CX-003), so focus lands on a
-      // visible control rather than inside a collapsed group.
       collapsedPlanets.delete(planets.length - 1);
     } else if (button.dataset.action === 'remove-planet') {
       const index = Number(button.dataset.index);
@@ -1154,9 +602,6 @@ export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INP
 
       planets = input.planets.filter((_, candidate) => candidate !== index);
 
-      // Removing planet `index` shifts every later planet down one slot.
-      // Without this remap the collapse state would slide onto a DIFFERENT
-      // planet than the one the user collapsed (D-204).
       const remapped = [...collapsedPlanets]
         .filter((collapsed) => collapsed !== index)
         .map((collapsed) => (collapsed < index ? collapsed : collapsed - 1));
@@ -1167,8 +612,6 @@ export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INP
         collapsedPlanets.add(collapsed);
       }
 
-      // Nested ring disclosure state remaps with the same rule (CD-007), so an
-      // open Ring detail follows the same planet after a removal.
       const remappedRings = [...ringOpenPlanets]
         .filter((open) => open !== index)
         .map((open) => (open < index ? open : open - 1));
@@ -1179,18 +622,7 @@ export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INP
         ringOpenPlanets.add(open);
       }
 
-      // Dialog state remaps by the same rule (design §6): the recorded index
-      // follows the same planet when a lower-index planet is removed, and
-      // closes when the open planet itself is removed.
-      if (openDialogIndex !== null) {
-        if (openDialogIndex === index) {
-          openDialogIndex = null;
-          openDialog = null;
-          dialogOpener = null;
-        } else if (openDialogIndex > index) {
-          openDialogIndex -= 1;
-        }
-      }
+      dialog.remapOnRemove(index);
     } else {
       return;
     }
@@ -1201,18 +633,6 @@ export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INP
     });
     submit();
 
-    // Focus management (CX-006): the form was just rebuilt, so re-query fresh
-    // nodes in the next frame. On add, land on the new card's editing entry
-    // point — the dialog opener, since size/moon/ring moved into the dialog and
-    // a control inside a closed `<dialog>` is not rendered and cannot take
-    // focus. On remove, land on the group that shifted into the removed slot,
-    // or the add button when none remain.
-    //
-    // A control inside a COLLAPSED `<details>` is not rendered and therefore
-    // cannot take focus, so on remove the target is the disclosure summary of
-    // the shifted group rather than a control inside it. The summary is always
-    // rendered, always focusable, and is the group's own entry point — so the
-    // user lands on the planet that took the removed one's place either way.
     const addedIndex = planets.length - 1;
     const removedIndex = Number(button.dataset.index);
     const focusSelector =
@@ -1221,7 +641,7 @@ export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INP
         : `[data-planet="${removedIndex}"] [data-action="toggle-planet"]`;
 
     requestAnimationFrame(() => {
-      const target = form!.querySelector<HTMLElement>(focusSelector);
+      const target = form.querySelector<HTMLElement>(focusSelector);
 
       if (target !== null) {
         target.focus();
@@ -1229,16 +649,74 @@ export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INP
         return;
       }
 
-      // Removed the last planet (or the trailing slot is now empty): land on
-      // the last remaining group, or the add button when the list is empty.
       if (button.dataset.action === 'remove-planet' && planets.length > 0) {
-        form!
-          .querySelector<HTMLElement>(`[data-planet="${planets.length - 1}"] [data-action="toggle-planet"]`)
+        form
+          .querySelector<HTMLElement>(
+            `[data-planet="${planets.length - 1}"] [data-action="toggle-planet"]`,
+          )
           ?.focus();
       } else {
-        form!.querySelector<HTMLElement>('[data-action="add-planet"]')?.focus();
+        form.querySelector<HTMLElement>('[data-action="add-planet"]')?.focus();
       }
     });
+  });
+
+  scenePresetSelect.addEventListener('change', () => {
+    const preset = SCENE_PRESETS.find((candidate) => candidate.id === scenePresetSelect.value);
+
+    if (preset === undefined) {
+      return;
+    }
+
+    applySceneControls(preset.controls);
+  });
+
+  const shareLabel = shareButton.querySelector<HTMLElement>('[data-role="share-label"]');
+  let shareResetTimer: number | null = null;
+
+  function showCopiedFeedback(): void {
+    if (shareLabel === null) {
+      return;
+    }
+
+    shareLabel.textContent = 'Link copied';
+
+    if (shareResetTimer !== null) {
+      window.clearTimeout(shareResetTimer);
+    }
+
+    shareResetTimer = window.setTimeout(() => {
+      shareResetTimer = null;
+      shareLabel.textContent = 'Copy link';
+    }, 2_000);
+  }
+
+  shareButton.addEventListener('click', () => {
+    const hash = encodeSceneHash(readControls(form));
+    const url = `${window.location.origin}${window.location.pathname}${hash}`;
+
+    const fallback = (): void => {
+      window.history.replaceState(null, '', hash);
+      showCopiedFeedback();
+    };
+
+    if (navigator.clipboard?.writeText) {
+      try {
+        navigator.clipboard.writeText(url).then(showCopiedFeedback, fallback);
+      } catch {
+        fallback();
+      }
+    } else {
+      fallback();
+    }
+  });
+
+  resetButton.addEventListener('click', () => {
+    applySceneControls(DEFAULT_INPUT);
+
+    if (window.location.hash.startsWith('#scene=')) {
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+    }
   });
 
   downloadButton.addEventListener('click', () => {
@@ -1251,36 +729,17 @@ export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INP
 
   playbackButton.addEventListener('click', () => {
     playback = playback === 'running' ? 'paused' : 'running';
-    // Once the user has taken control, the explanation has served its purpose.
     explained = false;
-    applyPlayback(preview!, effectivePlayback());
+    applyPlayback(preview, effectivePlayback());
     renderPlayback();
   });
 
-  // Pausing while editing (QLT-010): hovering an editable control pauses the
-  // preview so a regeneration does not restart the SMIL timeline mid-motion;
-  // leaving resumes the user's prior state. Disclosure summaries are excluded —
-  // collapsing a group is structural, not an edit, and pausing during a summary
-  // click races Chromium's <details> toggle (observed as a flaky collapse, and
-  // pre-existing with the explicit pause button too). The stage button and its
-  // label are untouched by this transient pause. (`EDITABLE_CONTROL` and
-  // `isEditableTarget` are defined with the focus handlers above.)
-  form.addEventListener('pointerover', (event) => {
-    if (!isEditableTarget(event.target)) {
-      return;
+  window.addEventListener('hashchange', () => {
+    const shared = decodeSceneHash(window.location.hash);
+
+    if (shared !== null) {
+      applySceneControls(shared);
     }
-
-    controlsHovered = true;
-    applyPlayback(preview!, effectivePlayback());
-  });
-
-  form.addEventListener('pointerout', (event) => {
-    if (!isEditableTarget(event.target)) {
-      return;
-    }
-
-    controlsHovered = false;
-    applyPlayback(preview!, effectivePlayback());
   });
 
   submit();
@@ -1290,5 +749,6 @@ export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INP
 const root = document.querySelector<HTMLElement>('#app');
 
 if (root) {
-  mountApp(root);
+  const shared = decodeSceneHash(window.location.hash);
+  mountApp(root, shared === null ? DEFAULT_INPUT : withFixedSeed(shared));
 }

@@ -5,14 +5,7 @@ export const SUN_TYPES = ['YellowDwarf', 'RedGiant', 'WhiteDwarf'] as const;
 export type SunType = (typeof SUN_TYPES)[number];
 
 /** The six cohesive palettes preserved from the baseline (E-011, GEN-011). */
-export const PALETTE_NAMES = [
-  'Aurora',
-  'Ember',
-  'Abissal',
-  'Amethyst',
-  'Verdant',
-  'Mono',
-] as const;
+export const PALETTE_NAMES = ['Aurora', 'Ember', 'Abissal', 'Amethyst', 'Verdant', 'Mono'] as const;
 
 export type PaletteName = (typeof PALETTE_NAMES)[number];
 
@@ -154,11 +147,12 @@ export interface SunColors {
  * desaturated toward white. Omitted keeps the exact baseline colours.
  */
 export function sunColors(palette: Palette, type?: SunType): SunColors {
-  const base = type === 'RedGiant'
-    ? shade(hueShift(palette.sun, -20), 0.05)
-    : type === 'WhiteDwarf'
-      ? tint(palette.sun, 0.55)
-      : palette.sun;
+  const base =
+    type === 'RedGiant'
+      ? shade(hueShift(palette.sun, -20), 0.05)
+      : type === 'WhiteDwarf'
+        ? tint(palette.sun, 0.55)
+        : palette.sun;
 
   return {
     bands: [tint(base, 0.5), base, shade(base, 0.35)],

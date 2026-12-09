@@ -10,7 +10,6 @@ const CLEAN_BROWSER_ENV = {
   PATH: process.env.PATH ?? '',
 };
 
-
 async function reportsReducedMotion(args: string[] = []): Promise<boolean> {
   const { stdout } = await execFileAsync(process.execPath, [ISOLATED_PROBE, ...args], {
     cwd: process.cwd(),
@@ -37,9 +36,7 @@ async function reportsReducedMotion(args: string[] = []): Promise<boolean> {
 test.describe('reduced-motion control probe', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
-  test('proves the configured Playwright simulation has an observable effect', async ({
-    page,
-  }) => {
+  test('proves the configured Playwright simulation has an observable effect', async ({ page }) => {
     await page.goto('/');
 
     await expect
@@ -52,14 +49,12 @@ test.describe('reduced-motion control probe', () => {
   });
 
   test('records that blink-settings is inert on the selected Chromium binary', async () => {
-    await expect(
-      reportsReducedMotion(['--blink-settings=prefersReducedMotion=1']),
-    ).resolves.toBe(false);
+    await expect(reportsReducedMotion(['--blink-settings=prefersReducedMotion=1'])).resolves.toBe(
+      false,
+    );
   });
 
   test('records that force-prefers-reduced-motion changes the signal here', async () => {
-    await expect(reportsReducedMotion(['--force-prefers-reduced-motion'])).resolves.toBe(
-      true,
-    );
+    await expect(reportsReducedMotion(['--force-prefers-reduced-motion'])).resolves.toBe(true);
   });
 });

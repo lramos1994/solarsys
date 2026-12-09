@@ -12,10 +12,7 @@ export interface SvgDownload {
  * Generation deliberately does not appear in this module: the exact string held
  * by the scene store is the one rendered in preview and written to the file.
  */
-export function createSvgDownload(
-  svg: string,
-  seed: number,
-): SvgDownload {
+export function createSvgDownload(svg: string, seed: number): SvgDownload {
   return {
     filename: svgFilename(seed),
     blob: new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }),
@@ -23,10 +20,7 @@ export function createSvgDownload(
 }
 
 /** Trigger a browser download without regenerating or reserializing the scene. */
-export function downloadSvg(
-  svg: string,
-  seed: number,
-): void {
+export function downloadSvg(svg: string, seed: number): void {
   const download = createSvgDownload(svg, seed);
   const url = URL.createObjectURL(download.blob);
   const anchor = document.createElement('a');

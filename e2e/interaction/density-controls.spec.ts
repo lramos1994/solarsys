@@ -77,9 +77,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe('collapsible instruments (CD-002)', () => {
-  test('opens with the first instrument expanded and the rest collapsed', async ({
-    page,
-  }) => {
+  test('opens with the first instrument expanded and the rest collapsed', async ({ page }) => {
     // D-211: the budget is met by USING the collapse mechanism by default,
     // while the first planet stays open so the surface explains itself.
     expect(await isOpen(group(page, 0))).toBe(true);
@@ -95,23 +93,17 @@ test.describe('collapsible instruments (CD-002)', () => {
     expect(await isOpen(group(page, 0))).toBe(true);
   });
 
-  test('the disclosure exposes its expanded state to assistive technology', async ({
-    page,
-  }) => {
+  test('the disclosure exposes its expanded state to assistive technology', async ({ page }) => {
     const summary = group(page, 0).locator('summary');
 
     // `<details>`/`<summary>` publishes `expanded` natively; the assertion
     // reads the accessibility tree rather than the `open` attribute so it
     // proves what a screen reader would actually be told.
-    expect(await summary.evaluate((node) => node.matches('details[open] > summary'))).toBe(
-      true,
-    );
+    expect(await summary.evaluate((node) => node.matches('details[open] > summary'))).toBe(true);
 
     await collapse(page, 0);
 
-    expect(await summary.evaluate((node) => node.matches('details[open] > summary'))).toBe(
-      false,
-    );
+    expect(await summary.evaluate((node) => node.matches('details[open] > summary'))).toBe(false);
   });
 
   test('the disclosure is operable from the keyboard alone', async ({ page }) => {
@@ -149,9 +141,7 @@ test.describe('collapsible instruments (CD-002)', () => {
     await expect(page.locator('#preview [data-role="moon"]')).toHaveCount(1);
   });
 
-  test('a collapsed group keeps its identity and its edit entry point', async ({
-    page,
-  }) => {
+  test('a collapsed group keeps its identity and its edit entry point', async ({ page }) => {
     const collapsed = group(page, 1);
 
     expect(await isOpen(collapsed)).toBe(false);
@@ -205,9 +195,7 @@ test.describe('collapsible instruments (CD-002)', () => {
 });
 
 test.describe('collapsed summary (CD-003)', () => {
-  test('the summary identifies the planet, its size, and its distance', async ({
-    page,
-  }) => {
+  test('the summary identifies the planet, its size, and its distance', async ({ page }) => {
     // `:scope > summary` targets the planet disclosure only; a ring-bearing
     // planet also carries a nested Ring detail summary.
     const summary = group(page, 1).locator(':scope > summary');
@@ -314,10 +302,7 @@ test.describe('paired range and exact entry (CX-001)', () => {
       const id = await numeric.getAttribute('id');
 
       await expect(numeric).toHaveAttribute('type', 'number');
-      await expect(page.locator(`[data-range-for="${id}"]`)).toHaveAttribute(
-        'type',
-        'range',
-      );
+      await expect(page.locator(`[data-range-for="${id}"]`)).toHaveAttribute('type', 'range');
     }
   });
 
@@ -418,13 +403,17 @@ test.describe('paired range and exact entry (CX-001)', () => {
     }
   });
 
-  test('moon ranges synchronize their exact values and regenerate the preview', async ({ page }) => {
+  test('moon ranges synchronize their exact values and regenerate the preview', async ({
+    page,
+  }) => {
     const dialog = await openPlanetDialog(page, 1);
 
     const size = dialog.locator('[data-control="moonSize"]');
     const sizeId = await size.getAttribute('id');
     const sizeRange = dialog.locator(`[data-range-for="${sizeId}"]`);
-    const moonBody = page.locator('#preview [data-role="planet"]').nth(1)
+    const moonBody = page
+      .locator('#preview [data-role="planet"]')
+      .nth(1)
       .locator(':scope > [data-role="moon"] [data-role="moon-body"]');
 
     await sizeRange.fill('40');
@@ -475,10 +464,7 @@ test.describe('canvas dimension presets (CX-010)', () => {
 
   test('the preset is not a scene parameter', async ({ page }) => {
     // CTL-009: it must not masquerade as a generator-owned control.
-    await expect(page.locator('[data-preset="canvas"]')).not.toHaveAttribute(
-      'data-control',
-      /.*/,
-    );
+    await expect(page.locator('[data-preset="canvas"]')).not.toHaveAttribute('data-control', /.*/);
   });
 });
 

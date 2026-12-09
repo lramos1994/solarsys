@@ -1,6 +1,5 @@
-import { writeFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
-import { generateScene, type SceneParams } from '../ts/generator/scene.ts';
+import { generateScene, type SceneParams } from '../ts/generator/scene';
 
 const OUTPUT = new URL('../ts/app/public/og-image.png', import.meta.url);
 
@@ -124,7 +123,10 @@ const page = `<!doctype html>
 
 const browser = await chromium.launch();
 try {
-  const pageInstance = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
+  const pageInstance = await browser.newPage({
+    viewport: { width: 1200, height: 630 },
+    deviceScaleFactor: 1,
+  });
   await pageInstance.setContent(page, { waitUntil: 'load' });
   await pageInstance.screenshot({ path: OUTPUT.pathname, type: 'png' });
 } finally {

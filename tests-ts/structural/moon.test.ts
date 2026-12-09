@@ -54,9 +54,7 @@ describe('moon rendering', () => {
 
   it('drives the moon with an animateMotion referencing its own orbit', () => {
     const document = parse(moon());
-    const orbitId = document
-      .querySelector('path[data-role="moon-orbit"]')
-      ?.getAttribute('id');
+    const orbitId = document.querySelector('path[data-role="moon-orbit"]')?.getAttribute('id');
     const reference = document.querySelector('mpath')?.getAttribute('xlink:href');
 
     expect(reference).toBe(`#${orbitId}`);
@@ -78,24 +76,20 @@ describe('moon rendering', () => {
   });
 
   it('repeats indefinitely', () => {
-    expect(
-      parse(moon()).querySelector('animateMotion')?.getAttribute('repeatCount'),
-    ).toBe('indefinite');
+    expect(parse(moon()).querySelector('animateMotion')?.getAttribute('repeatCount')).toBe(
+      'indefinite',
+    );
   });
 
   it('clips moon surface detail to the moon body', () => {
     const document = parse(moon());
     const highlight = document.querySelector('circle[data-role="moon-highlight"]');
 
-    expect(highlight?.closest('g[clip-path]')?.getAttribute('clip-path')).toMatch(
-      /^url\(#/,
-    );
+    expect(highlight?.closest('g[clip-path]')?.getAttribute('clip-path')).toMatch(/^url\(#/);
   });
 
   it('produces a structurally sound fragment with resolved references', () => {
-    const report = inspectStructure(
-      `<svg xmlns="http://www.w3.org/2000/svg">${moon()}</svg>`,
-    );
+    const report = inspectStructure(`<svg xmlns="http://www.w3.org/2000/svg">${moon()}</svg>`);
 
     expect(report.violations).toEqual([]);
   });
@@ -109,7 +103,9 @@ describe('moon period', () => {
 
   it('honours an explicit period override', () => {
     expect(
-      parse(moon({ period: 40 })).querySelector('animateMotion')?.getAttribute('dur'),
+      parse(moon({ period: 40 }))
+        .querySelector('animateMotion')
+        ?.getAttribute('dur'),
     ).toBe('40s');
   });
 
@@ -124,8 +120,6 @@ describe('moon period', () => {
   });
 
   it('starts mid-cycle with a negative begin offset', () => {
-    expect(
-      parse(moon()).querySelector('animateMotion')?.getAttribute('begin'),
-    ).toMatch(/^-/);
+    expect(parse(moon()).querySelector('animateMotion')?.getAttribute('begin')).toMatch(/^-/);
   });
 });

@@ -6,15 +6,30 @@ download the previewed scene as a self-contained SVG file. There is no server
 runtime, no database, and no network request in the generate/preview/download
 path.
 
+For an interactive component and context view of this architecture, see the
+[live LikeC4 architecture docs](https://solarsys.lramos.dev/architecture/) or the
+versioned model source in [docs/architecture/solarsys.c4](architecture/solarsys.c4).
+
 ## Layout
 
 ```
 ts/generator/  pure, DOM-free: generateScene(params, seed) -> SVG string
-ts/app/        DOM layer: controls, validation, store, preview host, download
+ts/app/        modular DOM shell:
+                 main.ts        mountApp entry point, event wiring, state sync
+                 controls.ts    control deck markup, defaults, canvas & scene presets
+                 overlay.ts     interactive stage orbit/selection overlay
+                 dialog.ts      planet editor dialog & isolated planet preview
+                 errors.ts      inline field error binding & screen-reader summary
+                 share.ts       URL hash (#scene=...) serialization and restoration
+                 store.ts       SceneStore single-serialization state & validation gate
+                 validation.ts  BOUNDS, parsing, and proportional-to-absolute resolution
+                 playback.ts    Pause/Play controller & reduced-motion initialization
+                 download.ts    SVG blob download from the stored scene string
+                 icons.ts       Lucide icon wrappers (aria-hidden)
+                 styles.css     application chrome, layout, and widget styling
 tests-ts/      headless suites: geometry, determinism, structural
 e2e/           Playwright suites: browser, interaction, reduced-motion,
                presentation, density
-openspec/      specs, design decisions, traceability, tasks
 ```
 
 **The generator is pure.** It never imports UI code and never touches the DOM.
@@ -22,20 +37,30 @@ Given identical `(params, seed)` it returns an identical string — no clock
 reads, no ambient entropy, no global mutable state. This is why most of the
 suite runs without a browser.
 
-**One serialization per scene.** `SceneStore` generates once and keeps the
-string; the preview renders it and the download writes those same bytes.
-Preview/download byte equality is structural, not a convention to remember.
+**One serialization per scene.** `SceneStore` (`ts/app/store.ts`) generates once
+and keeps the string; the preview renders it and `ts/app/download.ts` writes
+those same bytes. Preview/download byte equality is structural, not a
+convention to remember.
 
-**Validation lives at the UI boundary** (`ts/app/validation.ts`). The generator
-assumes valid input and does not defensively re-check. `ts/app/store.ts` owns
-the separate rule that a rejection leaves the displayed scene untouched.
+**Validation lives at the UI boundary** (`ts/app/validation.ts`). `main.ts`
+submits raw controls to `SceneStore`, which calls `validateScene` to parse and
+resolve bounds before invoking the generator. The generator assumes valid input
+and does not defensively re-check. `ts/app/store.ts` owns the separate rule that
+a rejection leaves the displayed scene untouched.
+
+**URL sharing and presets live in the app layer.** `ts/app/share.ts` encodes and
+restores scene inputs in the URL fragment (`#scene=...`) so scenes can be
+shared without a backend, and `ts/app/controls.ts` / `ts/app/main.ts` provide
+quick canvas presets, curated scene presets, and reset-to-defaults actions that
+all flow through the same raw control submission and validation boundary.
 
 **The presentation layer is chrome, not behaviour.** `ts/app/styles.css` plus
-the `ts/app/` DOM modules style the stage, controls, telemetry, actions,
-status, and focus without ever styling the generated scene. The responsive
-layout keeps the stage first on narrow screens and beside a scrollable control
-deck on desktop. Native number widgets source `min`/`max`/`step` from `BOUNDS`,
-and inline errors are associated through `aria-invalid` / `aria-describedby`.
+the `ts/app/` DOM modules (`controls.ts`, `dialog.ts`, `overlay.ts`,
+`errors.ts`, `icons.ts`) style the stage, controls, dialogs, actions, status,
+and focus without ever styling the generated scene. The responsive layout keeps
+the stage first on narrow screens and beside a scrollable control deck on
+desktop. Native number widgets source `min`/`max`/`step` from `BOUNDS`, and
+inline errors are associated through `aria-invalid` / `aria-describedby`.
 
 ## Invariants that break things if violated
 
@@ -45,11 +70,6 @@ and inline errors are associated through `aria-invalid` / `aria-describedby`.
   change.
 - **Never regenerate on download.** The download path must consume the stored
   string; calling the generator again reintroduces nondeterminism.
-- **Rasterizing an animated SVG via `drawImage` silently freezes at frame 0.**
-  A raster export must seek-and-bake: `pauseAnimations()` + `setCurrentTime(t)`
-  on a live inlined SVG, copy each animated node's resolved local matrix onto a
-  clone as an explicit `transform`, strip the `<animate*>` elements, then
-  rasterize the clone. Measured in both Chromium and Firefox.
 - **No scripting in output.** The exported SVG must animate standalone and via
   `<img src>`. An embedded `<script>` does not run in `<img>` — measured, not
   assumed. Permitted mechanisms: SMIL, and CSS inside the SVG's own `<style>`.
@@ -93,15 +113,18 @@ and inline errors are associated through `aria-invalid` / `aria-describedby`.
   belt group; tests count silhouette subpaths independently. Belt performance
   claims require frame-time DISTRIBUTION evidence (p95, worst, frames over
   25ms); an average fps figure hid this exact defect.
-- **The belt count is a density, and it is capped.** The authored count renders
-  verbatim only on the default 600x600 canvas with the default band; elsewhere
-  it resolves by canvas and band factors, with rock size damped (`k=0.5`).
-  `BELT_RENDER_CAP` is 2,600, measured in Chromium at 1500x1500 (2,600 rocks =
-  61fps; degradation starts around 5,200). Do not raise it without repeating
-  that sweep.
-- **Ambient stars are bounded for playback.** Above the default 600px canvas,
-  star density grows sublinearly and the total rendered star count is capped at
-  7,000, backed by measured `requestAnimationFrame` cadence at 1500px.
+- **The belt count is a density, and it is capped.** The default canvas is
+  `1000x1000`, while `BELT_REFERENCE_HALF_EXTENT = 300` (`600x600`) remains the
+  calibration reference against which authored belt size and density are
+  stated. Elsewhere it resolves by canvas and band factors, with rock size
+  damped (`k=0.5`). `BELT_RENDER_CAP` is 2,600, measured in Chromium at
+  1500x1500 (2,600 rocks = 61fps; degradation starts around 5,200). Do not raise
+  it without repeating that sweep.
+- **Ambient stars are bounded for playback.** Above the `600px` calibration
+  reference (`STAR_DAMPING_REFERENCE_AREA = 605 * 605`), star density grows
+  sublinearly and the total rendered star count is capped at `20,000`
+  (`MAX_RENDERED_STARS`), backed by measured `requestAnimationFrame` cadence in
+  Chromium up to `2500px`.
 - **Stars serialize as one `<circle>` each, not merged paths.** Merging stars
   into shared paths removes ~96% of the document's nodes but barely moves frame
   times (the starfield is static; only the belt re-rasterizes), makes the

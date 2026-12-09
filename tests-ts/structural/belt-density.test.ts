@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { generateScene, type SceneParams } from '../../ts/generator/scene';
 import type { Canvas } from '../../ts/generator/orbit';
-import {
-  BELT_RENDER_CAP,
-  validateScene,
-  type RawSceneInput,
-} from '../../ts/app/validation';
+import { BELT_RENDER_CAP, validateScene, type RawSceneInput } from '../../ts/app/validation';
 import { parseBakedRocks, stampedRockCount, type BakedRock } from '../helpers/baked-belt';
 
 /**
@@ -59,13 +55,9 @@ export function coveragePercent(rocks: readonly Rock[]): number {
 }
 
 /** Mean rendered rock diameter as a percentage of the drawable half-extent. */
-export function rockDiameterPercent(
-  rocks: readonly Rock[],
-  canvas: Canvas,
-): number {
+export function rockDiameterPercent(rocks: readonly Rock[], canvas: Canvas): number {
   const halfExtent = Math.min(canvas.width, canvas.height) / 2;
-  const meanScale =
-    rocks.reduce((sum, rock) => sum + rock.scale, 0) / rocks.length;
+  const meanScale = rocks.reduce((sum, rock) => sum + rock.scale, 0) / rocks.length;
 
   return ((meanScale * ROCK_UNIT_SPAN) / halfExtent) * 100;
 }
@@ -123,9 +115,7 @@ function belt(canvas: Canvas, overrides: BeltOverrides = {}): Rock[] {
     canvasHeight: String(canvas.height),
     seed: String(SEED),
     palette: 'Aurora',
-    planets: [
-      { size: '6', distance: { mode: 'scalar', value: '63' }, moon: false },
-    ],
+    planets: [{ size: '6', distance: { mode: 'scalar', value: '63' }, moon: false }],
     asteroidBelt: {
       type: 'rocky',
       count: '130',

@@ -34,9 +34,7 @@ describe('SVG download', () => {
 
     await expect(first.blob.text()).resolves.toBe(previewedSvg);
     await expect(second.blob.text()).resolves.toBe(previewedSvg);
-    await expect(first.blob.arrayBuffer()).resolves.toEqual(
-      await second.blob.arrayBuffer(),
-    );
+    await expect(first.blob.arrayBuffer()).resolves.toEqual(await second.blob.arrayBuffer());
   });
 
   it('distinguishes files generated from different seeds', () => {
@@ -44,7 +42,7 @@ describe('SVG download', () => {
     expect(createSvgDownload('<svg/>', 43).filename).toBe('solarsys-43.svg');
   });
 
-  it('carries the preview\'s title and description into the downloaded file', async () => {
+  it("carries the preview's title and description into the downloaded file", async () => {
     const store = createSceneStore();
     store.submit(VALID);
     const previewedSvg = store.getState().svg!;

@@ -40,9 +40,7 @@ function parse(svg: string): Document {
 
 describe('isolated planet preview — determinism', () => {
   it('produces byte-identical output for a repeated call', () => {
-    expect(generatePlanetPreview(PARAMS, SEED, 0)).toBe(
-      generatePlanetPreview(PARAMS, SEED, 0),
-    );
+    expect(generatePlanetPreview(PARAMS, SEED, 0)).toBe(generatePlanetPreview(PARAMS, SEED, 0));
   });
 
   it('produces byte-identical output regardless of call order', () => {
@@ -55,9 +53,7 @@ describe('isolated planet preview — determinism', () => {
   });
 
   it('varies with the planet index and with the seed', () => {
-    expect(generatePlanetPreview(PARAMS, SEED, 0)).not.toBe(
-      generatePlanetPreview(PARAMS, SEED, 1),
-    );
+    expect(generatePlanetPreview(PARAMS, SEED, 0)).not.toBe(generatePlanetPreview(PARAMS, SEED, 1));
     expect(generatePlanetPreview(PARAMS, SEED, 0)).not.toBe(
       generatePlanetPreview(PARAMS, SEED + 1, 0),
     );
@@ -69,9 +65,7 @@ describe('isolated planet preview — determinism', () => {
       planets: [{ ...PARAMS.planets[0]!, size: 22 }, ...PARAMS.planets.slice(1)],
     };
 
-    expect(generatePlanetPreview(edited, SEED, 0)).not.toBe(
-      generatePlanetPreview(PARAMS, SEED, 0),
-    );
+    expect(generatePlanetPreview(edited, SEED, 0)).not.toBe(generatePlanetPreview(PARAMS, SEED, 0));
   });
 });
 
@@ -150,10 +144,7 @@ describe('isolated planet preview — isolation', () => {
       'asteroid-belt',
       'orbit',
     ]) {
-      expect(
-        document.querySelectorAll(`[data-role="${role}"]`),
-        role,
-      ).toHaveLength(0);
+      expect(document.querySelectorAll(`[data-role="${role}"]`), role).toHaveLength(0);
     }
   });
 

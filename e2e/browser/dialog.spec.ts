@@ -22,9 +22,7 @@ test.beforeEach(async ({ page }) => {
 test('the planet dialog opens with showModal, traps focus, and closes on Escape', async ({
   page,
 }, testInfo) => {
-  const opener = page.locator(
-    '#controls [data-planet="0"] [data-action="open-planet-dialog"]',
-  );
+  const opener = page.locator('#controls [data-planet="0"] [data-action="open-planet-dialog"]');
 
   await opener.click();
 
@@ -36,9 +34,7 @@ test('the planet dialog opens with showModal, traps focus, and closes on Escape'
   const open = await dialog.evaluate((node) => (node as HTMLDialogElement).open);
   expect(open).toBe(true);
 
-  const focusInside = await dialog.evaluate((node) =>
-    node.contains(document.activeElement),
-  );
+  const focusInside = await dialog.evaluate((node) => node.contains(document.activeElement));
   expect(focusInside).toBe(true);
 
   testInfo.annotations.push({

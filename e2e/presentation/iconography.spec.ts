@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 /**
  * Iconography and compact layout (UI-002, UI-008, CD-005).
@@ -14,9 +14,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe('iconography (UI-002, UI-008)', () => {
-  test('every action control resolves a name independent of its icon', async ({
-    page,
-  }) => {
+  test('every action control resolves a name independent of its icon', async ({ page }) => {
     const actions = page.locator('[data-action]');
     const count = await actions.count();
 
@@ -44,20 +42,22 @@ test.describe('iconography (UI-002, UI-008)', () => {
   test('decorative icons are hidden from assistive technology', async ({ page }) => {
     // Every icon that is not explicitly labelled must be aria-hidden, so a
     // screen reader never announces it as separate content.
-    const unlabelled = await page.locator('svg.icon').evaluateAll((nodes) =>
-      nodes
-        .filter((node) => node.getAttribute('role') !== 'img')
-        .map((node) => node.getAttribute('aria-hidden')),
-    );
+    const unlabelled = await page
+      .locator('svg.icon')
+      .evaluateAll((nodes) =>
+        nodes
+          .filter((node) => node.getAttribute('role') !== 'img')
+          .map((node) => node.getAttribute('aria-hidden')),
+      );
 
     expect(unlabelled.length).toBeGreaterThan(0);
     expect(unlabelled.every((value) => value === 'true')).toBe(true);
   });
 
   test('a labelled icon carries a real accessible name', async ({ page }) => {
-    const labelled = await page.locator('svg.icon[role="img"]').evaluateAll((nodes) =>
-      nodes.map((node) => node.getAttribute('aria-label') ?? ''),
-    );
+    const labelled = await page
+      .locator('svg.icon[role="img"]')
+      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('aria-label') ?? ''));
 
     // The moon badge on the collapsed summary is the labelled case.
     expect(labelled.length).toBeGreaterThan(0);
@@ -67,9 +67,9 @@ test.describe('iconography (UI-002, UI-008)', () => {
   test('icons resolve their colour through the token set', async ({ page }) => {
     // Icons inherit `currentColor`, so they cannot introduce a colour outside
     // the declared semantic roles.
-    const strokes = await page.locator('svg.icon').evaluateAll((nodes) =>
-      nodes.slice(0, 12).map((node) => node.getAttribute('stroke')),
-    );
+    const strokes = await page
+      .locator('svg.icon')
+      .evaluateAll((nodes) => nodes.slice(0, 12).map((node) => node.getAttribute('stroke')));
 
     expect(strokes.length).toBeGreaterThan(0);
     expect(strokes.every((value) => value === 'currentColor')).toBe(true);
@@ -179,9 +179,7 @@ test.describe('compact field layout (CD-005)', () => {
     expect(undersized).toEqual([]);
   });
 
-  test('the surface does not overflow horizontally on a narrow viewport', async ({
-    page,
-  }) => {
+  test('the surface does not overflow horizontally on a narrow viewport', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
     await expect(page.locator('#controls [data-control]')).not.toHaveCount(0);

@@ -12,14 +12,7 @@ import {
 // the task 2.1 colour utilities, so a drift in either shows up here.
 describe('palettes', () => {
   it('offers exactly the six baseline palettes in order', () => {
-    expect(PALETTE_NAMES).toEqual([
-      'Aurora',
-      'Ember',
-      'Abissal',
-      'Amethyst',
-      'Verdant',
-      'Mono',
-    ]);
+    expect(PALETTE_NAMES).toEqual(['Aurora', 'Ember', 'Abissal', 'Amethyst', 'Verdant', 'Mono']);
   });
 
   it('preserves the baseline Aurora values', () => {

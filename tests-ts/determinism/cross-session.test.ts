@@ -7,15 +7,11 @@ import { describe, expect, it } from 'vitest';
 const childTest = 'tests-ts/determinism/cross-session-child.test.ts';
 
 function generateInFreshSession(output: string): void {
-  execFileSync(
-    process.platform === 'win32' ? 'npx.cmd' : 'npx',
-    ['vitest', 'run', childTest],
-    {
-      cwd: process.cwd(),
-      env: { ...process.env, SOLARSYS_CROSS_SESSION_OUTPUT: output },
-      stdio: 'pipe',
-    },
-  );
+  execFileSync(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['vitest', 'run', childTest], {
+    cwd: process.cwd(),
+    env: { ...process.env, SOLARSYS_CROSS_SESSION_OUTPUT: output },
+    stdio: 'pipe',
+  });
 }
 
 describe('cross-session reproduction (EXP-006)', () => {

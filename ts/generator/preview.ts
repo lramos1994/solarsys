@@ -1,12 +1,9 @@
 import { createIdGenerator, type IdGenerator } from './ids';
+import { randomInt, round } from './math';
 import { escapeText } from './metadata';
 import { renderMoon } from './moon';
-import {
-  PALETTE_NAMES,
-  paletteByName,
-  type Palette,
-} from './palette';
-import { createPrng, type Prng } from './prng';
+import { PALETTE_NAMES, paletteByName, type Palette } from './palette';
+import { createPrng } from './prng';
 import { renderPlanetWithRing, ringAssignment } from './ring';
 import type { PlanetParams, SceneParams } from './scene';
 
@@ -33,14 +30,6 @@ const DEFAULT_RING_SIZE_PERCENT = 210;
 
 /** Proportion of the content extent left as breathing room around the body. */
 const PREVIEW_PADDING = 1.15;
-
-function round(value: number): number {
-  return Math.round(value * 100) / 100;
-}
-
-function randomInt(random: Prng, min: number, max: number): number {
-  return min + Math.floor(random.next() * (max - min + 1));
-}
 
 /**
  * Derive the preview's own seed from the scene seed and the planet index, so
@@ -77,9 +66,7 @@ function previewPalette(params: SceneParams, seed: number): Palette {
     return paletteByName(params.palette);
   }
 
-  return paletteByName(
-    PALETTE_NAMES[randomInt(createPrng(seed), 0, PALETTE_NAMES.length - 1)]!,
-  );
+  return paletteByName(PALETTE_NAMES[randomInt(createPrng(seed), 0, PALETTE_NAMES.length - 1)]!);
 }
 
 /** Half-extent the planet body and its ring occupy around the origin. */
@@ -109,11 +96,7 @@ function moonExtent(planet: PlanetParams): number {
  * `index` is the planet's position in `params.planets`; it also selects the
  * planet's hue, so the preview matches the body in the scene.
  */
-export function generatePlanetPreview(
-  params: SceneParams,
-  seed: number,
-  index: number,
-): string {
+export function generatePlanetPreview(params: SceneParams, seed: number, index: number): string {
   const planet = params.planets[index];
 
   if (planet === undefined) {
@@ -143,9 +126,7 @@ export function generatePlanetPreview(
       : renderPlanetWithRing({ ...bodyOptions, ring: planet.ring });
 
   const moon =
-    planet.moon === false
-      ? null
-      : renderMoon({ moon: planet.moon, index, palette, ids, random });
+    planet.moon === false ? null : renderMoon({ moon: planet.moon, index, palette, ids, random });
 
   const bodyId = ids.next('preview-body-group');
 
@@ -168,8 +149,7 @@ export function generatePlanetPreview(
     (planet.moon === false ? ' and no moon.' : ' and an orbiting moon.');
 
   const metadata =
-    `<title>${escapeText(title)}</title>` +
-    `<desc>${escapeText(description)}</desc>`;
+    `<title>${escapeText(title)}</title>` + `<desc>${escapeText(description)}</desc>`;
 
   // The body renderers all draw around the origin, so the viewBox is simply
   // centred there. `documentShell` is deliberately not reused: it sizes the

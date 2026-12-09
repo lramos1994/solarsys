@@ -63,9 +63,10 @@ model {
         description 'Writes the stored SVG string without regenerating it.'
       }
 
-      ui -> validation 'submits raw scene controls'
+      ui -> store 'submits raw scene controls'
       ui -> playback 'requests play or pause'
-      validation -> store 'supplies valid parameters and fixed seed'
+      ui -> generator 'renders isolated planet dialog preview'
+      store -> validation 'validates and resolves bounds'
       store -> generator 'generates once'
       store -> preview 'supplies stored SVG'
       store -> download 'supplies the same stored SVG'

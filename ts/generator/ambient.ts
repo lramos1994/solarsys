@@ -1,17 +1,10 @@
 import { CANVAS_MARGIN } from './document';
 import { mix, rgba, shade, tint } from './color';
 import type { IdGenerator } from './ids';
+import { randomInt, round } from './math';
 import type { Canvas } from './orbit';
 import type { Palette } from './palette';
 import type { Prng } from './prng';
-
-function round(value: number): number {
-  return Math.round(value * 100) / 100;
-}
-
-function randomInt(random: Prng, min: number, max: number): number {
-  return min + Math.floor(random.next() * (max - min + 1));
-}
 
 /** Nebula spot positions, preserved from the baseline background layers. */
 const NEBULA_SPOTS = [
@@ -62,7 +55,9 @@ function allocateStarBudget(budget: number): number[] {
   });
   let remaining = budget - provisional.reduce((total, tier) => total + tier.count, 0);
 
-  for (const tier of [...provisional].sort((a, b) => b.remainder - a.remainder || a.index - b.index)) {
+  for (const tier of [...provisional].sort(
+    (a, b) => b.remainder - a.remainder || a.index - b.index,
+  )) {
     if (remaining === 0) {
       break;
     }
@@ -178,7 +173,6 @@ export function renderBackground(
 /** Asteroid count, preserved from the baseline. */
 const BELT_COUNT = 130;
 
-
 /** The authored belt types (GEN-019, CTL-012). */
 export const BELT_TYPES = ['rocky', 'icy', 'metallic'] as const;
 export type BeltType = (typeof BELT_TYPES)[number];
@@ -195,12 +189,7 @@ type AsteroidShapeDescriptor = Readonly<{
   shadow: string;
 }>;
 
-function transformPoints(
-  points: string,
-  scale: number,
-  offsetX: number,
-  offsetY: number,
-): string {
+function transformPoints(points: string, scale: number, offsetX: number, offsetY: number): string {
   return points
     .trim()
     .split(/\s+/)
@@ -242,8 +231,12 @@ export const BELT_SHAPES: Record<BeltType, readonly AsteroidShapeDescriptor[]> =
   icy: [
     makeAsteroidShape('1,0 0.2,0.45 -0.35,0.95 -0.55,0.2 -0.95,-0.35 -0.2,-0.5 0.35,-0.95'),
     makeAsteroidShape('0.55,0.15 0.15,1 -0.3,0.35 -1,0.1 -0.35,-0.4 0.1,-0.95 0.5,-0.35'),
-    makeAsteroidShape('0.85,-0.35 0.4,0.25 0.6,0.8 -0.2,0.6 -0.8,0.85 -0.6,0.05 -0.9,-0.55 -0.1,-0.4'),
-    makeAsteroidShape('0.9,0.45 0.05,0.55 -0.45,1 -0.55,0.25 -1,-0.2 -0.3,-0.6 0.35,-0.9 0.45,-0.2'),
+    makeAsteroidShape(
+      '0.85,-0.35 0.4,0.25 0.6,0.8 -0.2,0.6 -0.8,0.85 -0.6,0.05 -0.9,-0.55 -0.1,-0.4',
+    ),
+    makeAsteroidShape(
+      '0.9,0.45 0.05,0.55 -0.45,1 -0.55,0.25 -1,-0.2 -0.3,-0.6 0.35,-0.9 0.45,-0.2',
+    ),
   ],
   metallic: [
     makeAsteroidShape('0.85,-0.5 0.85,0.5 0,0.9 -0.85,0.5 -0.85,-0.5 0,-0.9'),
@@ -341,14 +334,16 @@ function bakedSubpath(
   const cos = Math.cos(radians);
   const sin = Math.sin(radians);
 
-  return points
-    .map(([px, py], index) => {
-      const vx = round(x + (px * cos - py * sin) * scale);
-      const vy = round(y + (px * sin + py * cos) * scale);
+  return (
+    points
+      .map(([px, py], index) => {
+        const vx = round(x + (px * cos - py * sin) * scale);
+        const vy = round(y + (px * sin + py * cos) * scale);
 
-      return `${index === 0 ? 'M' : 'L'}${vx} ${vy}`;
-    })
-    .join('') + 'Z';
+        return `${index === 0 ? 'M' : 'L'}${vx} ${vy}`;
+      })
+      .join('') + 'Z'
+  );
 }
 
 export function renderAsteroidBelt(
@@ -391,8 +386,7 @@ function renderLegacyBelt(
   const count = BELT_COUNT;
 
   for (let index = 0; index < count; index += 1) {
-    const angle =
-      (index / count) * 2 * Math.PI + randomInt(random, -30, 30) / 100;
+    const angle = (index / count) * 2 * Math.PI + randomInt(random, -30, 30) / 100;
     const jitter = randomInt(random, -90, 90) / 10;
 
     const x = round(cx + Math.cos(angle) * (rx + jitter));
@@ -491,8 +485,7 @@ function renderBakedBelt(
   const clusters = new Map<number, Record<BakedTone, string[]>>();
 
   for (let index = 0; index < count; index += 1) {
-    const angle =
-      (index / count) * 2 * Math.PI + randomInt(random, -30, 30) / 100;
+    const angle = (index / count) * 2 * Math.PI + randomInt(random, -30, 30) / 100;
 
     // Area-uniform radial placement (GEN-023): a uniform draw in radius
     // over-fills the inner edge, because equal radial slices carry unequal
@@ -506,7 +499,7 @@ function renderBakedBelt(
     // the drawable half-extent, not a per-axis ellipse (GEN-023).
     const x = round(cx + Math.cos(angle) * radius);
     const y = round(cy + Math.sin(angle) * radius);
-    const scale = round(config.baseRadius * randomInt(random, 40, 180) / 100);
+    const scale = round((config.baseRadius * randomInt(random, 40, 180)) / 100);
     // Exactly one draw selects the symbol, whatever the shape set's size, so
     // the number of PRNG draws per rock never varies with belt type (GEN-019).
     const shape = parsedShapes[randomInt(random, 0, parsedShapes.length - 1)]!;
@@ -538,15 +531,15 @@ function renderBakedBelt(
   // the content deterministically.
   const bodies = [...clusters.entries()]
     .sort(([a], [b]) => a - b)
-    .map(([opacity, cluster]) =>
-      `<g data-role="asteroid-cluster" opacity="${opacity}">` +
-      BAKED_TONES
-        .map((tone) =>
-          `<path data-role="asteroid-${tone}s" ${toneAttributes[tone]}` +
-          ` d="${cluster[tone].join('')}"/>`,
-        )
-        .join('') +
-      `</g>`,
+    .map(
+      ([opacity, cluster]) =>
+        `<g data-role="asteroid-cluster" opacity="${opacity}">` +
+        BAKED_TONES.map(
+          (tone) =>
+            `<path data-role="asteroid-${tone}s" ${toneAttributes[tone]}` +
+            ` d="${cluster[tone].join('')}"/>`,
+        ).join('') +
+        `</g>`,
     )
     .join('');
 
@@ -576,9 +569,7 @@ export function renderComets(
   // Scale head and tail to the canvas so a comet is a legible object on a large
   // canvas instead of a two-pixel speck. Clamped so it never dominates a small
   // scene. Reference is the default drawable extent.
-  const scale = round(
-    Math.min(2.6, Math.max(1, Math.min(canvas.width, canvas.height) / 700)),
-  );
+  const scale = round(Math.min(2.6, Math.max(1, Math.min(canvas.width, canvas.height) / 700)));
   let out = '';
 
   for (let index = 0; index < count; index += 1) {

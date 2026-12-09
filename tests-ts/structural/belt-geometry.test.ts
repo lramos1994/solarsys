@@ -1,12 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { generateScene, type SceneParams } from '../../ts/generator/scene';
 import type { Canvas } from '../../ts/generator/orbit';
-import {
-  BOUNDS,
-  halfExtent,
-  validateScene,
-  type RawSceneInput,
-} from '../../ts/app/validation';
+import { BOUNDS, halfExtent, validateScene, type RawSceneInput } from '../../ts/app/validation';
 import { parseBakedRocks, stampedRockCount, type BakedRock } from '../helpers/baked-belt';
 
 /**
@@ -41,10 +36,7 @@ const DEFAULT_BELT: RawBelt = {
   period: '163',
 };
 
-function sceneInput(
-  canvas: Canvas,
-  belt: Partial<RawBelt> | false = {},
-): RawSceneInput {
+function sceneInput(canvas: Canvas, belt: Partial<RawBelt> | false = {}): RawSceneInput {
   return {
     canvasWidth: String(canvas.width),
     canvasHeight: String(canvas.height),
@@ -70,10 +62,7 @@ interface ResolvedBelt {
 }
 
 /** Validate and return the resolved absolute belt the generator will receive. */
-function resolveBelt(
-  canvas: Canvas,
-  belt: Partial<RawBelt> = {},
-): ResolvedBelt {
+function resolveBelt(canvas: Canvas, belt: Partial<RawBelt> = {}): ResolvedBelt {
   const result = validateScene(sceneInput(canvas, belt));
 
   expect(result.ok, JSON.stringify(result.ok === false ? result.errors : {})).toBe(true);
@@ -134,9 +123,7 @@ describe('belt bounds and units (CTL-018)', () => {
       ['thicknessPercent', BOUNDS.asteroidThickness],
     ] as const) {
       for (const value of [bound.min, bound.max]) {
-        const result = validateScene(
-          sceneInput(DEFAULT_CANVAS, { [key]: String(value) }),
-        );
+        const result = validateScene(sceneInput(DEFAULT_CANVAS, { [key]: String(value) }));
 
         expect(result.ok, `${key}=${value}`).toBe(true);
       }
@@ -144,9 +131,7 @@ describe('belt bounds and units (CTL-018)', () => {
   });
 
   it('rejects a value beyond a range, naming it', () => {
-    const result = validateScene(
-      sceneInput(DEFAULT_CANVAS, { centrePercent: '111' }),
-    );
+    const result = validateScene(sceneInput(DEFAULT_CANVAS, { centrePercent: '111' }));
 
     expect(result.ok).toBe(false);
     if (result.ok !== false) throw new Error('unreachable');
@@ -155,9 +140,7 @@ describe('belt bounds and units (CTL-018)', () => {
   });
 
   it('rejects an asteroid size off its 0.1 increment', () => {
-    const result = validateScene(
-      sceneInput(DEFAULT_CANVAS, { sizePercent: '0.75' }),
-    );
+    const result = validateScene(sceneInput(DEFAULT_CANVAS, { sizePercent: '0.75' }));
 
     expect(result.ok).toBe(false);
   });
@@ -184,9 +167,7 @@ describe('belt bounds and units (CTL-018)', () => {
     );
 
     expect(result.ok).toBe(true);
-    const failing = validateScene(
-      sceneInput(DEFAULT_CANVAS, { centrePercent: '5' }),
-    );
+    const failing = validateScene(sceneInput(DEFAULT_CANVAS, { centrePercent: '5' }));
 
     expect(failing.ok).toBe(false);
     if (failing.ok !== false) throw new Error('unreachable');
@@ -244,8 +225,7 @@ describe('proportional belt geometry (CTL-017)', () => {
     // and the compensating count together keep coverage constant.
     const coverage = (canvas: Canvas): number => {
       const belt = resolveBelt(canvas);
-      const annulus =
-        Math.PI * (belt.outerRadius ** 2 - belt.innerRadius ** 2);
+      const annulus = Math.PI * (belt.outerRadius ** 2 - belt.innerRadius ** 2);
 
       return (belt.count * belt.baseRadius ** 2) / annulus;
     };
@@ -264,8 +244,7 @@ describe('proportional belt geometry (CTL-017)', () => {
   it('preserves annulus coverage across band thicknesses', () => {
     const coverage = (thicknessPercent: string): number => {
       const belt = resolveBelt(DEFAULT_CANVAS, { thicknessPercent });
-      const annulus =
-        Math.PI * (belt.outerRadius ** 2 - belt.innerRadius ** 2);
+      const annulus = Math.PI * (belt.outerRadius ** 2 - belt.innerRadius ** 2);
 
       return (belt.count * belt.baseRadius ** 2) / annulus;
     };
@@ -282,9 +261,7 @@ describe('proportional belt geometry (CTL-017)', () => {
   });
 
   it('shares its reference length with planet orbits', () => {
-    const result = validateScene(
-      sceneInput(DEFAULT_CANVAS, { centrePercent: '63' }),
-    );
+    const result = validateScene(sceneInput(DEFAULT_CANVAS, { centrePercent: '63' }));
 
     expect(result.ok).toBe(true);
     if (result.ok !== true) throw new Error('unreachable');
@@ -314,10 +291,7 @@ describe('proportional belt geometry (CTL-017)', () => {
     const near = resolveBelt(DEFAULT_CANVAS, { centrePercent: '50' });
     const far = resolveBelt(DEFAULT_CANVAS, { centrePercent: '90' });
 
-    expect(far.outerRadius - far.innerRadius).toBeCloseTo(
-      near.outerRadius - near.innerRadius,
-      9,
-    );
+    expect(far.outerRadius - far.innerRadius).toBeCloseTo(near.outerRadius - near.innerRadius, 9);
   });
 
   it('hands the generator absolute units and stays byte-identical', () => {
@@ -375,8 +349,9 @@ describe('circular annulus (GEN-023)', () => {
 });
 
 describe('belt orbit stroke (GEN-025)', () => {
-  const strokes = (svg: string): RegExpMatchArray[] =>
-    [...svg.matchAll(/<[^>]*data-role="belt-orbit"[^>]*>/g)];
+  const strokes = (svg: string): RegExpMatchArray[] => [
+    ...svg.matchAll(/<[^>]*data-role="belt-orbit"[^>]*>/g),
+  ];
 
   it('emits exactly one stroke when the belt is enabled', () => {
     expect(strokes(sceneOf(DEFAULT_CANVAS))).toHaveLength(1);

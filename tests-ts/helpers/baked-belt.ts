@@ -46,9 +46,7 @@ export function parseBakedRocks(svg: string, canvas: Canvas): BakedRock[] {
   const cy = canvas.height / 2;
   const rocks: BakedRock[] = [];
 
-  const clusters = svg.matchAll(
-    /<g data-role="asteroid-cluster" opacity="([\d.]+)">(.*?)<\/g>/gs,
-  );
+  const clusters = svg.matchAll(/<g data-role="asteroid-cluster" opacity="([\d.]+)">(.*?)<\/g>/gs);
 
   for (const cluster of clusters) {
     const opacity = Number(cluster[1]);
@@ -65,8 +63,7 @@ export function parseBakedRocks(svg: string, canvas: Canvas): BakedRock[] {
       const x = vertices.reduce((sum, [vx]) => sum + vx, 0) / vertices.length;
       const y = vertices.reduce((sum, [, vy]) => sum + vy, 0) / vertices.length;
       const meanVertexDistance =
-        vertices.reduce((sum, [vx, vy]) => sum + Math.hypot(vx - x, vy - y), 0) /
-        vertices.length;
+        vertices.reduce((sum, [vx, vy]) => sum + Math.hypot(vx - x, vy - y), 0) / vertices.length;
 
       rocks.push({
         x,
