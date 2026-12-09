@@ -261,7 +261,6 @@ export function beltSummaryText(belt: RawSceneControls['asteroidBelt']): string 
 }
 
 interface FieldOptions {
-  glyph?: Parameters<typeof icon>[0];
   compact?: boolean;
   /** Full accessible name; overrides the concise visible label for AT. */
   ariaLabel?: string;
@@ -294,7 +293,6 @@ function field(
   options: FieldOptions = {},
 ): string {
   const bound = CONTROL_BOUNDS[control];
-  const glyph = options.glyph === undefined ? '' : icon(options.glyph);
   const classes = ['field', options.compact === true ? 'field--compact' : '']
     .filter((name) => name !== '')
     .join(' ');
@@ -341,7 +339,7 @@ function field(
 
   return (
     `<div class="${classes}">` +
-    `<label id="${id}-label" for="${id}">${glyph}<span>${label}</span></label>` +
+    `<label id="${id}-label" for="${id}"><span>${label}</span></label>` +
     `<span class="field-value">${range}${numeric}${unit}</span>` +
     `<span id="${id}-error" class="field-error"></span>` +
     `</div>`
@@ -384,19 +382,16 @@ function moonGroup(planet: RawPlanetInput, index: number): string {
   const controls = enabled
     ? `<div class="moon-controls">` +
       field(`planet-${index}-moon-size`, 'Size', 'moonSize', moon.size, {
-        glyph: 'moon',
         compact: true,
         ariaLabel: 'Moon size',
         reference: 'planet',
       }) +
       field(`planet-${index}-moon-distance`, 'Distance', 'moonDistance', moon.distance, {
-        glyph: 'distance',
         compact: true,
         ariaLabel: 'Moon distance',
         reference: 'planet',
       }) +
       field(`planet-${index}-moon-period`, 'Period', 'moonPeriod', moon.period, {
-        glyph: 'moonPeriod',
         compact: true,
         ariaLabel: 'Moon period',
       }) +
@@ -408,7 +403,7 @@ function moonGroup(planet: RawPlanetInput, index: number): string {
     `<div class="switch-field">` +
     `<input id="planet-${index}-moon" data-control="moonEnabled" type="checkbox"` +
     ` class="switch-input"${enabled ? ' checked' : ''}/>` +
-    `<label for="planet-${index}-moon">${icon('moon')}<span>Moon</span></label>` +
+    `<label for="planet-${index}-moon"><span>Moon</span></label>` +
     `</div>` +
     controls +
     `</div>`
@@ -436,27 +431,22 @@ function orbitGroup(planet: RawPlanetInput, index: number): string {
 
   const controls = isCustom
     ? field(`planet-${index}-orbit-left`, 'Left', 'orbitLeft', distance.left, {
-        glyph: 'distance',
         ariaLabel: 'Left orbital distance',
         reference: 'scene',
       }) +
       field(`planet-${index}-orbit-top`, 'Top', 'orbitTop', distance.top, {
-        glyph: 'distance',
         ariaLabel: 'Top orbital distance',
         reference: 'scene',
       }) +
       field(`planet-${index}-orbit-right`, 'Right', 'orbitRight', distance.right, {
-        glyph: 'distance',
         ariaLabel: 'Right orbital distance',
         reference: 'scene',
       }) +
       field(`planet-${index}-orbit-bottom`, 'Bottom', 'orbitBottom', distance.bottom, {
-        glyph: 'distance',
         ariaLabel: 'Bottom orbital distance',
         reference: 'scene',
       })
     : field(`planet-${index}-distance`, 'Orbital distance', 'planetDistance', scalarValue, {
-        glyph: 'distance',
         ariaLabel: 'Orbital distance',
         reference: 'scene',
       });
@@ -479,17 +469,12 @@ function ringGroup(planet: RawPlanetInput, index: number, open: boolean): string
       selectField(`planet-${index}-ring-type`, 'Ring type', 'ringType', ring.type, [
         ...RING_TYPES,
       ]) +
-      field(`planet-${index}-ring-size`, 'Ring size', 'ringSize', ring.sizePercent, {
-        glyph: 'size',
-      }) +
+      field(`planet-${index}-ring-size`, 'Ring size', 'ringSize', ring.sizePercent) +
       field(
         `planet-${index}-ring-inclination`,
         'Ring inclination',
         'ringInclination',
         ring.inclinationDegrees,
-        {
-          glyph: 'size',
-        },
       ) +
       `</div>` +
       `</details>`
@@ -519,24 +504,20 @@ function beltGroup(input: RawSceneControls, open: boolean): string {
   const body = enabled
     ? `<div class="belt-body"${open ? '' : ' hidden'}>` +
       selectField('belt-type', 'Belt type', 'beltType', type, BELT_TYPES) +
-      field('asteroid-count', 'Asteroid count', 'asteroidCount', belt.count, { glyph: 'size' }) +
+      field('asteroid-count', 'Asteroid count', 'asteroidCount', belt.count) +
       field('asteroid-centre', 'Belt distance', 'asteroidCentre', belt.centrePercent, {
-        glyph: 'distance',
         ariaLabel: 'Belt centre radius',
         reference: 'scene',
       }) +
       field('asteroid-thickness', 'Belt thickness', 'asteroidThickness', belt.thicknessPercent, {
-        glyph: 'distance',
         ariaLabel: 'Belt thickness',
         reference: 'scene',
       }) +
       field('asteroid-size', 'Asteroid size', 'asteroidSize', belt.sizePercent, {
-        glyph: 'size',
         ariaLabel: 'Asteroid size',
         reference: 'scene',
       }) +
       field('asteroid-period', 'Rotation period', 'asteroidPeriod', belt.period, {
-        glyph: 'moonPeriod',
         ariaLabel: 'Asteroid rotation period',
       }) +
       `</div>`
@@ -585,7 +566,7 @@ function planetSummary(planet: RawPlanetInput, index: number): string {
   return (
     `<summary data-action="toggle-planet" data-index="${index}">` +
     `<span class="summary-marker">${icon('disclosure')}</span>` +
-    `<span class="summary-title">${icon('planet')}<span>Planet ${index + 1}</span></span>` +
+    `<span class="summary-title"><span>Planet ${index + 1}</span></span>` +
     `<span class="summary-facts">` +
     `<span class="summary-fact" data-role="summary-size"` +
     ` title="${escapeAttribute(sizeDescription)}" aria-label="${escapeAttribute(sizeDescription)}">` +
@@ -614,14 +595,13 @@ function planetDialog(planet: RawPlanetInput, index: number, ringOpen: boolean):
     ` aria-labelledby="planet-${index}-dialog-title">` +
     `<div class="dialog-header">` +
     `<h2 class="dialog-title" id="planet-${index}-dialog-title">` +
-    `${icon('planet')}<span>Planet ${index + 1}</span></h2>` +
+    `<span>Planet ${index + 1}</span></h2>` +
     `<button type="button" class="dialog-close" data-action="close-planet-dialog"` +
     ` data-index="${index}"><span>Close</span></button>` +
     `</div>` +
     `<div class="dialog-preview" data-role="planet-preview"></div>` +
     `<div class="dialog-body">` +
     field(`planet-${index}-size`, 'Size', 'planetSize', planet.size, {
-      glyph: 'size',
       ariaLabel: 'Planet size',
       reference: 'scene',
     }) +
@@ -650,7 +630,7 @@ function planetInstrument(
     `<div class="planet-body">` +
     orbitGroup(planet, index) +
     `<button type="button" class="planet-edit" data-action="open-planet-dialog"` +
-    ` data-index="${index}">${icon('size')}<span>Edit planet ${index + 1}</span></button>` +
+    ` data-index="${index}"><span>Edit planet ${index + 1}</span></button>` +
     `</div>` +
     planetDialog(planet, index, ringOpen.has(index)) +
     `</details>`
@@ -674,7 +654,7 @@ function sunGroup(selected: string): string {
 
   return (
     `<div class="field">` +
-    `<label id="sun-type-label" for="sun-type">${icon('sun')}<span>Sun type</span></label>` +
+    `<label id="sun-type-label" for="sun-type"><span>Sun type</span></label>` +
     `<span class="field-value">` +
     `<select id="sun-type" data-control="sunType" aria-describedby="sun-type-error">` +
     options +
@@ -715,7 +695,7 @@ function paletteGroup(selected: string): string {
 
   return (
     `<fieldset class="swatch-group" data-role="palette-group">` +
-    `<legend>${icon('palette')}<span>Palette</span></legend>` +
+    `<legend><span>Palette</span></legend>` +
     `<div class="swatch-grid">${random}${named}</div>` +
     `<span id="palette-error" class="field-error"></span>` +
     `</fieldset>`
@@ -734,7 +714,7 @@ function canvasPresets(width: string, height: string): string {
   return (
     `<div class="field">` +
     `<label id="canvas-preset-label" for="canvas-preset">` +
-    `${icon('preset')}<span>Preset</span></label>` +
+    `<span>Preset</span></label>` +
     `<span class="field-value">` +
     `<select id="canvas-preset" data-preset="canvas">` +
     `<option value="${CUSTOM_PRESET}"${current === CUSTOM_PRESET ? ' selected' : ''}>` +
@@ -753,14 +733,10 @@ export function controlsMarkup(input: RawSceneControls, view: ControlView = {}):
 
   return (
     `<fieldset data-role="system-instrument">` +
-    `<legend>${icon('canvas')}<span>Canvas</span></legend>` +
+    `<legend><span>Canvas</span></legend>` +
     canvasPresets(input.canvasWidth, input.canvasHeight) +
-    field('canvas-width', 'Canvas width', 'canvasWidth', input.canvasWidth, {
-      glyph: 'size',
-    }) +
-    field('canvas-height', 'Canvas height', 'canvasHeight', input.canvasHeight, {
-      glyph: 'size',
-    }) +
+    field('canvas-width', 'Canvas width', 'canvasWidth', input.canvasWidth) +
+    field('canvas-height', 'Canvas height', 'canvasHeight', input.canvasHeight) +
     `</fieldset>` +
     paletteGroup(input.palette) +
     sunGroup(input.sunType ?? DEFAULT_SUN_SELECTION) +

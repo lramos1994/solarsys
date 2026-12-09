@@ -2,21 +2,13 @@ import {
   ChevronRight,
   Code2,
   Download,
-  Frame,
   Layers,
   Link2,
-  Maximize,
   Moon,
-  Orbit,
-  Palette,
   Pause,
   Play,
   Plus,
-  Radius,
   RotateCcw,
-  Ruler,
-  Sun,
-  Timer,
   Trash2,
 } from 'lucide';
 
@@ -45,15 +37,7 @@ type IconAttributes = Record<string, string | number | undefined>;
 type IconNode = readonly [string, IconAttributes];
 
 const ICONS = {
-  canvas: Frame,
-  preset: Maximize,
-  palette: Palette,
-  planet: Orbit,
-  size: Ruler,
-  distance: Radius,
   moon: Moon,
-  moonPeriod: Timer,
-  sun: Sun,
   add: Plus,
   remove: Trash2,
   disclosure: ChevronRight,

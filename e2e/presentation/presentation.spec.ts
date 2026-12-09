@@ -779,7 +779,7 @@ test.describe('contrast (UI-006)', () => {
 
   test('muted helper text remains discernible', async ({ page }) => {
     const { text, background } = await textAndBackground(page, {
-      text: 'text=Calibrate the system, then observe the generated artefact.',
+      text: '.pane-subtitle',
       background: '[data-role="instrument-controls"]',
     });
 
@@ -837,24 +837,30 @@ test.describe('belt row presentation (UI-011)', () => {
         return null;
       }
 
-      // A probe resolves the declared token the same way the engine resolves
+      // A probe resolves the declared tokens the same way the engine resolves
       // the row, so the comparison is immune to colour-space formatting.
       const probe = document.createElement('div');
       probe.style.borderLeftColor = 'var(--chrome-status)';
+      probe.style.backgroundColor = 'var(--chrome-telemetry)';
       document.body.appendChild(probe);
-      const token = getComputedStyle(probe).borderLeftColor;
+      const probeStyle = getComputedStyle(probe);
+      const statusToken = probeStyle.borderLeftColor;
+      const surfaceToken = probeStyle.backgroundColor;
       probe.remove();
 
+      const rowStyle = getComputedStyle(row);
+
       return {
-        row: getComputedStyle(row).borderLeftColor,
-        token,
-        background: getComputedStyle(row).backgroundImage,
+        rowBorder: rowStyle.borderLeftColor,
+        rowBg: rowStyle.backgroundColor,
+        statusToken,
+        surfaceToken,
       };
     });
 
     expect(colours).not.toBeNull();
-    expect(colours!.row).toBe(colours!.token);
-    expect(colours!.background).toContain('gradient');
+    expect(colours!.rowBorder).toBe(colours!.statusToken);
+    expect(colours!.rowBg).toBe(colours!.surfaceToken);
   });
 
   test('hovering the belt row changes its computed treatment', async ({ page }) => {
@@ -864,7 +870,7 @@ test.describe('belt row presentation (UI-011)', () => {
     const before = await beltRow.evaluate((node) => {
       const style = getComputedStyle(node);
 
-      return { border: style.borderLeftColor, background: style.backgroundImage };
+      return { border: style.borderLeftColor, background: style.backgroundColor };
     });
 
     await beltRow.hover();
@@ -872,7 +878,7 @@ test.describe('belt row presentation (UI-011)', () => {
     const after = await beltRow.evaluate((node) => {
       const style = getComputedStyle(node);
 
-      return { border: style.borderLeftColor, background: style.backgroundImage };
+      return { border: style.borderLeftColor, background: style.backgroundColor };
     });
 
     expect(after.border).not.toBe(before.border);

@@ -1,7 +1,10 @@
 /*
- * SolarSys observatory chrome (UI-001..007, CX-003).
- * Semantic tokens distinguish the stage, instruments, telemetry, actions,
- * status, and focus. The generated SVG is never styled from this file.
+ * SolarSys — Mesa de Luz / Câmara Escura chrome (UI-001..012, CX-003).
+ *
+ * Achromatic graphite/charcoal surfaces frame the generated scene without
+ * competing with any of its six colour palettes. Semantic tokens distinguish
+ * the stage, instruments, telemetry, actions, status, and focus. The
+ * generated SVG is never styled from this file beyond the root sizing rule.
  */
 
 /* ---------------------------------------------------------------- tokens */
@@ -10,23 +13,24 @@
   color-scheme: dark;
 
   /* semantic chrome roles */
-  --chrome-page-bg: #070b10;
-  --chrome-preview-frame: #111923;
-  --chrome-preview-well: #020509;
-  --chrome-instrument: #0d141c;
-  --chrome-control: #17212c;
-  --chrome-telemetry: #09121a;
-  --chrome-primary-action: #8debd2;
-  --chrome-primary-ink: #061510;
-  --chrome-status: #a9dfc9;
-  --chrome-status-error: #ff998a;
-  --chrome-focus: #ffd166;
-  --chrome-line: #344452;
-  --chrome-line-strong: #50616e;
-  --chrome-text: #e8eef2;
-  --chrome-text-muted: #aebbc5;
+  --chrome-page-bg: #0a0a0c;
+  --chrome-preview-frame: #0e0e11;
+  --chrome-preview-well: #050507;
+  --chrome-instrument: #111114;
+  --chrome-control: #19191e;
+  --chrome-control-hover: #222229;
+  --chrome-telemetry: #151519;
+  --chrome-primary-action: #eceef0;
+  --chrome-primary-ink: #0c0c0e;
+  --chrome-status: #9a9aa6;
+  --chrome-status-error: #f28b82;
+  --chrome-focus: #e8b94f;
+  --chrome-line: #242429;
+  --chrome-line-strong: #36363e;
+  --chrome-text: #ededf0;
+  --chrome-text-muted: #a1a1aa;
   /* overlay role: the modal backdrop behind an open dialog */
-  --chrome-backdrop: rgba(7, 11, 16, 0.72);
+  --chrome-backdrop: rgba(5, 5, 7, 0.78);
 
   /* compatibility aliases retained for established presentation contracts */
   --bg: var(--chrome-page-bg);
@@ -42,9 +46,9 @@
   --focus: var(--chrome-focus);
 
   /* shape */
-  --radius-sm: 3px;
+  --radius-sm: 4px;
   --radius: 5px;
-  --radius-lg: 7px;
+  --radius-lg: 8px;
 
   /* spacing */
   --space-1: 4px;
@@ -54,10 +58,12 @@
   --space-5: 24px;
   --space-6: 32px;
 
-  /* local/system typography roles */
-  --font-interface: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-heading: "Arial Narrow", "Aptos Display", "Segoe UI", sans-serif;
-  --font-data: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  /* bundled typography roles */
+  --font-interface:
+    "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-heading: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-data:
+    "IBM Plex Mono", ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
   --font-ui: var(--font-interface);
   --font-mono: var(--font-data);
 }
@@ -77,14 +83,11 @@ body {
   font-family: var(--font-ui);
   font-size: 15px;
   line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
 }
 
 body {
   min-height: 100vh;
-  background-image:
-    linear-gradient(rgba(141, 235, 210, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(141, 235, 210, 0.018) 1px, transparent 1px);
-  background-size: 48px 48px;
 }
 
 /* ----------------------------------------------------------------- layout */
@@ -92,9 +95,9 @@ body {
 .app-shell {
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--space-4);
+  gap: var(--space-3);
   min-height: 100vh;
-  padding: var(--space-4);
+  padding: var(--space-3);
 }
 
 /* On narrow viewports the preview is the focal point and leads the page
@@ -112,9 +115,9 @@ body {
 }
 
 .controls-pane {
-  padding: var(--space-4);
-  border-top: 2px solid var(--chrome-line-strong);
-  border-bottom: 1px solid var(--chrome-line);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--chrome-line);
+  border-radius: var(--radius);
   background: var(--chrome-instrument);
 }
 
@@ -135,12 +138,8 @@ body {
 .pane-heading-top {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: baseline;
   gap: var(--space-2);
-  margin: 0 0 var(--space-1);
-}
-
-.pane-heading-top .eyebrow {
   margin: 0;
 }
 
@@ -157,14 +156,15 @@ body {
   gap: var(--space-1);
   color: var(--chrome-text-muted);
   font-family: var(--font-data);
-  font-size: 0.67rem;
-  letter-spacing: 0.06em;
+  font-size: 0.7rem;
+  letter-spacing: 0.02em;
   text-decoration: none;
 }
 
 .pane-links a:hover {
-  color: var(--chrome-primary-action);
+  color: var(--chrome-text);
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .pane-heading h1,
@@ -172,32 +172,33 @@ body {
   margin: 0;
   color: var(--chrome-text);
   font-family: var(--font-heading);
-  font-size: 1.25rem;
-  font-stretch: condensed;
-  font-weight: 650;
-  letter-spacing: 0.035em;
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
-.pane-heading > p:last-child {
-  margin: var(--space-1) 0 0;
+.pane-heading h1 {
+  font-size: 1.08rem;
+  line-height: 1.25;
+}
+
+.stage-heading h2 {
+  font-size: 0.95rem;
+  line-height: 1.25;
+}
+
+.pane-subtitle {
+  margin: 2px 0 0;
   color: var(--chrome-text-muted);
-  font-size: 0.82rem;
+  font-size: 0.78rem;
+  line-height: 1.35;
 }
 
-.eyebrow {
-  margin: 0 0 var(--space-1);
-  color: var(--chrome-status);
-  font-family: var(--font-data);
-  font-size: 0.67rem;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-}
-
-/* Wide viewport: controls beside the preview, controls sticky (UI-004, D-30). */
+/* Wide viewport: anchored darkroom sidebar beside the stage (UI-004, CD-005). */
 @media (min-width: 720px) {
   .app-shell {
-    grid-template-columns: minmax(420px, 480px) minmax(0, 1fr);
-    padding: var(--space-5);
+    grid-template-columns: minmax(420px, 448px) minmax(0, 1fr);
+    gap: 0;
+    padding: 0;
   }
 
   .preview-pane {
@@ -206,29 +207,48 @@ body {
 
   .controls-pane {
     position: sticky;
-    top: var(--space-5);
+    top: 0;
     align-self: start;
-    max-height: calc(100vh - 2 * var(--space-5));
+    height: 100vh;
+    max-height: 100vh;
     overflow-y: auto;
+    padding: var(--space-4);
+    border: 0;
+    border-right: 1px solid var(--chrome-line);
+    border-radius: 0;
   }
 
   .preview-pane {
     position: sticky;
-    top: var(--space-5);
+    top: 0;
     align-self: start;
+    min-height: 100vh;
+    padding: var(--space-4) var(--space-5);
+  }
+
+  .preview-surface {
+    display: flex;
+    justify-content: center;
+  }
+
+  .preview-pane #preview {
+    width: fit-content;
+    max-width: 100%;
   }
 
   .preview-pane #preview > svg {
     /* Reserve the first viewport for heading, status/notice, and actions. */
-    width: calc(100vh - 224px);
+    width: calc(100vh - 150px);
   }
 }
 
 @media (min-width: 1280px) {
   .app-shell {
     grid-template-columns: 460px minmax(0, 1fr);
-    gap: var(--space-6);
-    padding: var(--space-6);
+  }
+
+  .preview-pane {
+    padding: var(--space-4) var(--space-6);
   }
 }
 
@@ -236,18 +256,15 @@ body {
 
 .preview-pane {
   padding: var(--space-3);
-  border: 1px solid var(--chrome-line-strong);
-  border-top: 2px solid var(--chrome-primary-action);
-  border-radius: var(--radius-lg);
-  background: var(--chrome-preview-frame);
-  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.28);
+  border-radius: var(--radius);
+  background: var(--chrome-page-bg);
 }
 
 .stage-heading {
   align-items: center;
   flex-wrap: wrap;
   gap: var(--space-2);
-  padding: 0 var(--space-1) var(--space-1);
+  padding: 0 0 var(--space-1);
 }
 
 #preview {
@@ -255,8 +272,8 @@ body {
   align-items: center;
   justify-content: center;
   min-width: 0;
-  border: 1px solid #1c2936;
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--chrome-line);
+  border-radius: var(--radius);
   background: var(--chrome-preview-well);
   overflow: hidden;
 }
@@ -273,40 +290,35 @@ body {
 .stage-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
+  gap: 6px;
   align-items: center;
   margin-left: auto;
 }
 
 .stage-actions select[data-preset="scene"] {
   width: auto;
-  max-width: 9rem;
+  max-width: 9.5rem;
   flex: 0 1 auto;
-  padding: 2px var(--space-2);
-  font-size: 0.76rem;
-  min-height: 24px;
+  padding: 3px 1.65rem 3px var(--space-2);
+  font-size: 0.78rem;
+  min-height: 26px;
 }
 
 .stage-actions button {
-  gap: var(--space-1);
-  padding: 2px var(--space-2);
-  font-size: 0.76rem;
+  gap: 5px;
+  padding: 3px var(--space-2);
+  font-size: 0.78rem;
+  min-height: 26px;
 }
 
 @media (max-width: 719px) {
   .preview-pane {
     gap: var(--space-2);
+    padding: 0;
   }
 
   .stage-heading-copy {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-2);
     width: 100%;
-  }
-
-  .stage-heading-copy .eyebrow {
-    margin: 0;
   }
 
   .stage-actions {
@@ -320,7 +332,7 @@ body {
 #controls {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 7px;
 }
 
 fieldset {
@@ -328,22 +340,23 @@ fieldset {
   border: 0;
   border-radius: 0;
   background: transparent;
-  padding: var(--space-2) 0 0;
+  padding: 6px 0 0;
   margin: 0;
 }
 
 fieldset[data-role="system-instrument"] {
-  border-top: 1px solid var(--chrome-line);
+  border-top: 0;
+  padding-top: 2px;
 }
 
 legend {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 0;
+  padding: 0 0 3px;
   font-family: var(--font-heading);
   font-weight: 600;
-  font-size: 0.8rem;
+  font-size: 0.72rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--chrome-text-muted);
@@ -351,11 +364,7 @@ legend {
 
 /* --------------------------------------------------------- compact fields */
 
-/* CD-005: label and value share a row instead of stacking, which is what
-   removed the bulk of the measured 99px-per-control cost. The row applies at
-   EVERY width — stacking only on narrow screens was measured at 739px of form
-   against 620px on desktop, so the narrow case needs the row most. The label
-   column simply gets narrower rather than disappearing. */
+/* CD-005: label and value share a row at EVERY width. */
 .field {
   display: grid;
   grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr);
@@ -377,9 +386,8 @@ legend {
   align-items: center;
   gap: var(--space-2);
   min-width: 0;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.025em;
+  font-size: 0.78rem;
+  font-weight: 500;
   color: var(--chrome-text-muted);
 }
 
@@ -396,16 +404,14 @@ legend {
   min-width: 0;
 }
 
-/* The range is the flexible half of the pair; the number stays a fixed,
-   readable width so the two never fight for space. */
 .field-value input[type="range"] {
   flex: 1 1 auto;
   min-width: 0;
 }
 
 .field-value input[type="number"] {
-  flex: 0 0 5.5rem;
-  width: 5.5rem;
+  flex: 0 0 5.25rem;
+  width: 5.25rem;
   text-align: right;
 }
 
@@ -414,20 +420,18 @@ legend {
   flex: 1 1 auto;
 }
 
-/* Unit suffix for a proportional control (CX-022). It must never compete for
-   the row's flexible space, or a narrow viewport pushes the number input out
-   of its container (CD-009). */
 .field-unit {
   flex: 0 0 auto;
   color: var(--text-muted);
-  font-size: 0.8125rem;
+  font-family: var(--font-data);
+  font-size: 0.76rem;
   font-variant-numeric: tabular-nums;
   cursor: help;
 }
 
 @media (min-width: 720px) {
   .field {
-    grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 7.75rem) minmax(0, 1fr);
     gap: var(--space-2);
   }
 }
@@ -435,19 +439,51 @@ legend {
 /* ------------------------------------------------------- paired controls */
 
 input[type="range"] {
-  accent-color: var(--chrome-primary-action);
-  /* At or above the 24px minimum target size (CD-005). Stated in px, not rem:
-     the base font is 15px here, so 1.5rem is 22.5px and would silently miss
-     the threshold. A bare `height` is also not enough — the native slider
-     computes its own intrinsic box, so the minimum is asserted too. */
+  -webkit-appearance: none;
+  appearance: none;
   height: 24px;
   min-height: 24px;
   margin: 0;
   background: transparent;
+  cursor: pointer;
 }
 
-input[type="range"]:hover {
-  cursor: grab;
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--chrome-line-strong);
+  border-radius: 999px;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--chrome-primary-action);
+  border: 2px solid var(--chrome-instrument);
+  box-shadow: 0 0 0 1px var(--chrome-line-strong);
+}
+
+input[type="range"]:hover::-webkit-slider-thumb {
+  background: #ffffff;
+  box-shadow: 0 0 0 1px var(--chrome-primary-action);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 2px;
+  background: var(--chrome-line-strong);
+  border-radius: 999px;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--chrome-primary-action);
+  border: 2px solid var(--chrome-instrument);
+  box-shadow: 0 0 0 1px var(--chrome-line-strong);
 }
 
 input[type="text"],
@@ -458,18 +494,30 @@ select {
   color: var(--chrome-text);
   border: 1px solid var(--chrome-line-strong);
   border-radius: var(--radius-sm);
-  padding: var(--space-1) var(--space-2);
-  font-size: 0.85rem;
+  padding: 3px var(--space-2);
+  font-size: 0.82rem;
   font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
   min-width: 0;
-  /* Keeps every control at or above the 24px minimum target (CD-005). */
-  min-height: 24px;
+  min-height: 25px;
+}
+
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  font-family: var(--font-interface);
+  padding-right: 1.65rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23a1a1aa' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 7px center;
+  background-size: 12px 12px;
 }
 
 input[type="text"]:hover,
 input[type="number"]:hover,
 select:hover {
-  border-color: var(--chrome-primary-action);
+  border-color: var(--chrome-status);
+  background-color: var(--chrome-control-hover);
 }
 
 input[type="checkbox"] {
@@ -480,18 +528,13 @@ input[type="checkbox"] {
 
 /* ----------------------------------------------------------------- icons */
 
-/* UI-002: icons size in `em` and inherit `currentColor`, so they can never
-   introduce a colour outside the declared semantic roles. */
+/* UI-002: icons size in `em` and inherit `currentColor`. */
 .icon {
   flex: 0 0 auto;
   width: 1em;
   height: 1em;
-  stroke-width: 2;
+  stroke-width: 1.85;
   vertical-align: -0.125em;
-}
-
-legend .icon {
-  color: var(--chrome-primary-action);
 }
 
 /* --------------------------------------------------- canvas presets */
@@ -508,17 +551,22 @@ select[data-preset] {
 
 .swatch-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
-  gap: var(--space-1);
+  grid-template-columns: repeat(auto-fill, minmax(6.2rem, 1fr));
+  gap: 5px;
   margin-top: var(--space-1);
+}
+
+@media (min-width: 720px) {
+  .swatch-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .swatch {
   min-width: 0;
 }
 
-/* The radio itself is visually replaced by the swatch, but stays in the
-   accessibility tree and keeps its native keyboard model (CX-011). */
+/* Visually replaced by label while remaining in the a11y tree (CX-011). */
 .swatch input {
   position: absolute;
   width: 1px;
@@ -534,27 +582,29 @@ select[data-preset] {
 .swatch label {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  min-height: 24px;
-  padding: var(--space-1) var(--space-2);
+  gap: 6px;
+  min-height: 25px;
+  padding: 3px 6px;
   border: 1px solid var(--chrome-line);
   border-radius: var(--radius-sm);
+  background: var(--chrome-telemetry);
   cursor: pointer;
-  font-size: 0.72rem;
+  font-size: 0.73rem;
   color: var(--chrome-text-muted);
 }
 
 .swatch label:hover {
-  border-color: var(--chrome-primary-action);
+  border-color: var(--chrome-line-strong);
+  background: var(--chrome-control);
+  color: var(--chrome-text);
 }
 
-/* Selection is signalled by border, background AND weight — never by colour
-   alone (UI-006, UI-008). */
+/* Selection is signalled by border, background AND weight — never colour alone (UI-006, UI-008). */
 .swatch input:checked + label {
   border-color: var(--chrome-primary-action);
-  background: rgba(141, 235, 210, 0.09);
+  background: var(--chrome-control-hover);
   color: var(--chrome-text);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .swatch input:focus-visible + label {
@@ -570,8 +620,8 @@ select[data-preset] {
 }
 
 .swatch-chip {
-  width: 0.55rem;
-  height: 0.9rem;
+  width: 4px;
+  height: 12px;
 }
 
 .swatch-name {
@@ -585,33 +635,74 @@ select[data-preset] {
 button {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  justify-content: center;
+  gap: 6px;
   font: inherit;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
+  font-weight: 500;
   cursor: pointer;
   color: var(--chrome-text);
   background: var(--chrome-control);
   border: 1px solid var(--chrome-line-strong);
   border-radius: var(--radius-sm);
-  padding: var(--space-1) var(--space-3);
-  min-height: 24px;
+  padding: 4px var(--space-3);
+  min-height: 26px;
 }
 
 button:hover {
-  border-color: var(--chrome-primary-action);
+  border-color: var(--chrome-status);
+  background: var(--chrome-control-hover);
 }
 
-button[data-action="toggle-playback"] {
+/* Primary action hierarchy: Download SVG leads the stage */
+button[data-action="download-svg"] {
   background: var(--chrome-primary-action);
   border-color: var(--chrome-primary-action);
   color: var(--chrome-primary-ink);
   font-weight: 600;
 }
 
-button[data-action="add-planet"],
-button[data-action="download-svg"] {
+button[data-action="download-svg"]:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+}
+
+button[data-action="toggle-playback"] {
+  background: var(--chrome-control);
+  border-color: var(--chrome-line-strong);
+  color: var(--chrome-text);
+  font-weight: 500;
+}
+
+button[data-action="toggle-playback"][aria-pressed="true"] {
   border-color: var(--chrome-primary-action);
-  color: var(--chrome-primary-action);
+  background: var(--chrome-control-hover);
+}
+
+button[data-action="copy-share-link"],
+button[data-action="reset-scene"] {
+  background: transparent;
+  border-color: var(--chrome-line);
+  color: var(--chrome-text-muted);
+}
+
+button[data-action="copy-share-link"]:hover,
+button[data-action="reset-scene"]:hover {
+  color: var(--chrome-text);
+  border-color: var(--chrome-line-strong);
+  background: var(--chrome-control);
+}
+
+button[data-action="add-planet"] {
+  width: 100%;
+  background: var(--chrome-telemetry);
+  border-color: var(--chrome-line-strong);
+  color: var(--chrome-text);
+}
+
+button[data-action="add-planet"]:hover {
+  border-color: var(--chrome-primary-action);
+  background: var(--chrome-control-hover);
 }
 
 button[data-action="remove-planet"] {
@@ -625,15 +716,15 @@ button[data-action="remove-planet"] {
 button[data-action="remove-planet"]:hover {
   text-decoration: underline;
   border-color: transparent;
+  background: transparent;
 }
 
 /* ------------------------------------------------------ planet instruments */
 
 details[data-planet] {
   border-top: 1px solid var(--chrome-line);
-  border-left: 2px solid var(--chrome-line-strong);
   padding: 0;
-  background: linear-gradient(90deg, rgba(141, 235, 210, 0.055), transparent 78%);
+  background: transparent;
   position: relative;
 }
 
@@ -641,13 +732,17 @@ details[data-planet] > summary {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
+  padding: 5px 2px;
   cursor: pointer;
   list-style: none;
-  min-height: 2rem;
-  font-family: var(--font-data);
-  font-size: 0.78rem;
-  color: var(--chrome-primary-action);
+  min-height: 30px;
+  font-family: var(--font-interface);
+  font-size: 0.8rem;
+  color: var(--chrome-text);
+}
+
+details[data-planet] > summary:hover {
+  color: #ffffff;
 }
 
 /* Suppress the platform marker so the disclosure icon is the only one. */
@@ -662,10 +757,12 @@ details[data-planet] > summary::marker {
 .summary-marker {
   display: inline-flex;
   flex: 0 0 auto;
+  color: var(--chrome-text-muted);
 }
 
 details[data-planet][open] > summary .summary-marker {
   transform: rotate(90deg);
+  color: var(--chrome-text);
 }
 
 .summary-title {
@@ -673,8 +770,7 @@ details[data-planet][open] > summary .summary-marker {
   align-items: center;
   gap: var(--space-2);
   min-width: 0;
-  font-weight: 650;
-  letter-spacing: 0.05em;
+  font-weight: 600;
 }
 
 .summary-facts {
@@ -683,16 +779,20 @@ details[data-planet][open] > summary .summary-marker {
   gap: var(--space-2);
   margin-left: auto;
   color: var(--chrome-text-muted);
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
   font-size: 0.72rem;
 }
 
 .summary-moon {
   display: inline-flex;
-  color: var(--chrome-status);
+  color: var(--chrome-text);
 }
 
 .planet-body {
-  padding: 0 var(--space-3) var(--space-2);
+  margin: 0 0 var(--space-2) 7px;
+  padding: 4px var(--space-2) 2px var(--space-3);
+  border-left: 1px solid var(--chrome-line-strong);
 }
 
 /* ------------------------------------------------------------ moon group */
@@ -700,7 +800,7 @@ details[data-planet][open] > summary .summary-marker {
 .moon-group {
   margin: 0 0 var(--space-1);
   padding-left: var(--space-2);
-  border-left: 1px solid var(--chrome-line);
+  border-left: 1px solid var(--chrome-line-strong);
 }
 
 .switch-field label {
@@ -709,21 +809,15 @@ details[data-planet][open] > summary .summary-marker {
   gap: var(--space-2);
   min-height: 24px;
   cursor: pointer;
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: 0.78rem;
+  font-weight: 500;
   color: var(--chrome-text-muted);
 }
 
-/* The moon toggle reads as a switch: a track with a travelling knob. State is
-   ALSO carried by the native checked state and the label, never by the visual
-   alone (UI-008). The attribute selector is needed for specificity: the
-   generic `input[type="checkbox"]` rule (0,1,1) outranks a bare class (0,1,0)
-   and would otherwise shrink the switch back below the minimum target size. */
 input[type="checkbox"].switch-input {
   appearance: none;
   flex: 0 0 auto;
-  width: 40px;
-  /* 24px, not 1.5rem: the 15px base font would make that 22.5px (CD-005). */
+  width: 38px;
   height: 24px;
   margin: 0;
   border: 1px solid var(--chrome-line-strong);
@@ -738,8 +832,8 @@ input[type="checkbox"].switch-input {
   position: absolute;
   top: 50%;
   left: 3px;
-  width: 1rem;
-  height: 1rem;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   background: var(--chrome-text-muted);
   transform: translateY(-50%);
@@ -747,7 +841,7 @@ input[type="checkbox"].switch-input {
 
 .switch-input:checked {
   border-color: var(--chrome-primary-action);
-  background: rgba(141, 235, 210, 0.22);
+  background: var(--chrome-control-hover);
 }
 
 .switch-input:checked::after {
@@ -766,9 +860,6 @@ input[type="checkbox"].switch-input {
   margin: 0;
 }
 
-/* CX-012: moon controls remain compact while retaining their range affordance.
-   Each field stays one horizontal label/range/value row rather than hiding the
-   direct-manipulation input to force a two-column grid. */
 .moon-controls {
   display: flex;
   flex-direction: column;
@@ -783,7 +874,7 @@ input[type="checkbox"].switch-input {
 }
 
 .moon-controls .field label {
-  font-size: 0.68rem;
+  font-size: 0.72rem;
 }
 
 .moon-controls .field-value input[type="number"] {
@@ -797,18 +888,14 @@ ul[data-role="errors"] {
   margin: 0;
   padding-left: var(--space-4);
   color: var(--chrome-status-error);
-  font-size: 0.85rem;
+  font-size: 0.82rem;
 }
 
 .field-error {
   color: var(--chrome-status-error);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
 }
 
-/* CD-006: space is allocated only when a message exists. The element STAYS in
-   the DOM so `aria-describedby` always has a live target (D-209); hiding it
-   with `:empty` is what removed the 187px this surface reserved permanently
-   for messages that were not there. */
 .field-error:empty {
   display: none;
 }
@@ -824,7 +911,7 @@ input[aria-invalid="true"] {
   margin: 0;
   padding: var(--space-2) var(--space-3);
   border-left: 2px solid var(--chrome-status);
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   color: var(--chrome-text-muted);
 }
 
@@ -837,18 +924,14 @@ input[aria-invalid="true"] {
 
 /* ------------------------------------------------------- reduced motion */
 
-/* Chrome transitions exist only when the user has not asked for reduced
-   motion (UI-007). Under `prefers-reduced-motion: reduce` no transition rule
-   applies, so computed transition-duration stays 0s. The disclosure marker and
-   the on-demand error slot are included for the same reason: they are chrome
-   state changes, not content (CD-006, UI-008). */
 @media (prefers-reduced-motion: no-preference) {
   button,
   input[type="text"],
   input[type="number"],
   input[type="range"],
   select,
-  .swatch label {
+  .swatch label,
+  .orbit-mode label {
     transition:
       background-color 120ms ease,
       border-color 120ms ease,
@@ -882,9 +965,6 @@ input[aria-invalid="true"] {
 }
 
 /* -------------------------------------------------------- orbit emphasis */
-/* The active-orbit overlay is application-owned chrome, not generated scene
-   markup (UI-009): CSS targets only the app's own SVG sibling, never #preview
-   descendants beyond the existing root sizing rule. */
 .preview-surface {
   position: relative;
 }
@@ -896,15 +976,9 @@ input[aria-invalid="true"] {
   width: 100%;
   height: auto;
   pointer-events: none;
-  /* Clip to the scene's box, matching #preview's own clipping of the generated
-     scene, so an orbit that exceeds the canvas cannot bleed into the page and
-     create scroll. */
   overflow: hidden;
 }
 
-/* Thicker AND dashed: the emphasis is a geometric distinction, never colour
-   alone (UI-009, UI-006). Kept quiet — clearly visible against the faint
-   0.06-opacity orbit stroke, but not a spotlight. */
 .preview-surface [data-role="active-orbit-path"] {
   fill: none;
   stroke: #ffffff;
@@ -913,9 +987,6 @@ input[aria-invalid="true"] {
   opacity: 0.5;
 }
 
-/* The moon orbit is a lighter, secondary emphasis that rides with the planet
-   (CX-018, UI-010): same dash language as the planet orbit, but quieter so the
-   planet orbit stays primary. */
 .preview-surface [data-role="active-moon-orbit-path"] {
   fill: none;
   stroke: #ffffff;
@@ -924,9 +995,6 @@ input[aria-invalid="true"] {
   opacity: 0.35;
 }
 
-/* The planet highlight is a selection ring around the owning body (CX-018,
-   UI-010). Geometric (a ring at a fixed radius beyond the atmosphere), never a
-   colour-only cue. */
 .preview-surface [data-role="active-planet-highlight"] {
   fill: none;
   stroke: #ffffff;
@@ -934,9 +1002,6 @@ input[aria-invalid="true"] {
   opacity: 0.6;
 }
 
-/* The belt band edges and its orbital centre line (CX-019, CX-023). The two
-   are distinguished GEOMETRICALLY — the edges are finely dashed, the centre
-   line is solid — never by colour alone (UI-008). */
 .preview-surface [data-role="belt-band-inner"],
 .preview-surface [data-role="belt-band-outer"] {
   fill: none;
@@ -956,40 +1021,51 @@ input[aria-invalid="true"] {
 /* ----------------------------------------------------------- orbit mode */
 
 .orbit-mode {
-  display: flex;
-  gap: var(--space-2);
-  margin: 0;
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 2px;
+  margin: 0 0 6px;
+  padding: 2px;
+  background: var(--chrome-telemetry);
+  border: 1px solid var(--chrome-line);
+  border-radius: var(--radius);
 }
 
 .orbit-mode label {
-  display: flex;
+  position: relative;
+  display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
-  /* At or above the 24px minimum target size (CD-005): the label itself is
-     the clickable hit area (native label-for-input activation), so padding
-     it out — not just the radio dot — is what satisfies the Lighthouse
-     target-size audit and keeps the two options from crowding each other. */
+  justify-content: center;
   min-height: 24px;
-  padding: var(--space-1) var(--space-1);
+  padding: 2px 10px;
+  border-radius: 3px;
   cursor: pointer;
   font-size: 0.72rem;
+  font-weight: 500;
   color: var(--chrome-text-muted);
+}
+
+.orbit-mode label:hover {
+  color: var(--chrome-text);
+}
+
+.orbit-mode label:has(input:checked) {
+  background: var(--chrome-control-hover);
+  color: var(--chrome-text);
+  font-weight: 600;
 }
 
 .orbit-mode input[type="radio"] {
   appearance: none;
-  width: 14px;
-  height: 14px;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   margin: 0;
-  flex: 0 0 auto;
-  border: 1px solid var(--chrome-line-strong);
-  border-radius: 50%;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
   cursor: pointer;
-}
-
-.orbit-mode input[type="radio"]:checked {
-  border-color: var(--chrome-primary-action);
-  background: var(--chrome-primary-action);
 }
 
 /* ------------------------------------------------------ authored groups */
@@ -1004,7 +1080,7 @@ input[aria-invalid="true"] {
 
 .authored-group {
   margin-top: 2px;
-  border-left: 1px solid var(--chrome-line);
+  border-left: 1px solid var(--chrome-line-strong);
   padding-left: var(--space-2);
 }
 
@@ -1030,6 +1106,8 @@ input[aria-invalid="true"] {
 
 .authored-summary {
   margin-left: auto;
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
   font-size: 0.68rem;
   font-weight: 400;
   color: var(--chrome-text-muted);
@@ -1048,7 +1126,7 @@ input[aria-invalid="true"] {
 }
 
 .authored-body .field label {
-  font-size: 0.68rem;
+  font-size: 0.7rem;
 }
 
 .authored-body .field-value input[type="number"] {
@@ -1058,23 +1136,16 @@ input[aria-invalid="true"] {
 
 /* -------------------------------------------------- planet editing dialog */
 
-/* UI-012: the per-planet editing surface in the observatory language.
-   Native <dialog> supplies modality, backdrop, Escape, and inertness
-   (CX-020); this file only gives it the chrome. The surface is the raised
-   control tone, the preview sits in the preview well, and the only rule
-   that reaches into the generated preview is the root SVG sizing rule
-   below. */
 .planet-dialog {
   width: min(26rem, calc(100vw - 2 * var(--space-4)));
   max-height: calc(100vh - 2 * var(--space-4));
   overflow-y: auto;
   padding: 0;
   border: 1px solid var(--chrome-line-strong);
-  border-top: 2px solid var(--chrome-primary-action);
   border-radius: var(--radius-lg);
   background: var(--chrome-control);
   color: var(--chrome-text);
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
 }
 
 .planet-dialog::backdrop {
@@ -1096,12 +1167,9 @@ input[aria-invalid="true"] {
   gap: var(--space-2);
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 1rem;
-  letter-spacing: 0.04em;
-}
-
-.dialog-title .icon {
-  color: var(--chrome-primary-action);
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .dialog-close {
@@ -1125,8 +1193,6 @@ input[aria-invalid="true"] {
   background: var(--chrome-preview-well);
 }
 
-/* The isolated preview scales to its container — the permitted root SVG
-   sizing rule (UI-012). Nothing below targets a generated descendant. */
 .dialog-preview > svg {
   display: block;
   width: 100%;
@@ -1150,18 +1216,23 @@ input[aria-invalid="true"] {
   border-top: 1px solid var(--chrome-line);
 }
 
-/* Inside the dialog footer the remove action is a real button again, not
-   the deck's quiet text link. */
 .dialog-actions button[data-action="remove-planet"] {
   padding-left: var(--space-3);
   padding-right: var(--space-3);
 }
 
-/* The dialog's entry point reads as an outlined action, like add/download. */
 button[data-action="open-planet-dialog"] {
-  margin-top: var(--space-2);
+  margin-top: 6px;
+  background: var(--chrome-telemetry);
+  border-color: var(--chrome-line-strong);
+  color: var(--chrome-text);
+  font-size: 0.76rem;
+  padding: 3px var(--space-2);
+}
+
+button[data-action="open-planet-dialog"]:hover {
   border-color: var(--chrome-primary-action);
-  color: var(--chrome-primary-action);
+  background: var(--chrome-control-hover);
 }
 
 /* --------------------------------------------------------- belt group */
@@ -1171,33 +1242,39 @@ button[data-action="open-planet-dialog"] {
   padding: 0;
 }
 
-/* UI-011: the belt row is its own instrument, not a planet summary row.
-   The dashed left border borrows the band language of the belt emphasis
-   (CX-019), the status tone marks it as the secondary field instrument,
-   and hover brightens the border and tint — the affordance that pairs
-   with the belt-band emphasis. Every colour here resolves through a
-   token or a concrete rgba of a token hue. */
+/* UI-011: geometric dashed left border distinguishes the belt row from a
+   planet summary row without decorative neon gradients. */
 .belt-row {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 24px;
+  min-height: 26px;
   padding: var(--space-1) var(--space-2);
   border-left: 2px dashed var(--chrome-status);
-  background: linear-gradient(90deg, rgba(169, 223, 201, 0.055), transparent 70%);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--chrome-telemetry);
 }
 
 .belt-row:hover {
   border-left-color: var(--chrome-primary-action);
-  background: linear-gradient(90deg, rgba(169, 223, 201, 0.13), transparent 70%);
+  background: var(--chrome-control-hover);
 }
 
 .belt-row label {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  color: var(--chrome-status);
+  color: var(--chrome-text);
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.belt-row .authored-summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
 }
 
 .belt-chevron {
@@ -1207,13 +1284,14 @@ button[data-action="open-planet-dialog"] {
   min-height: 24px;
   border: 0;
   background: transparent;
-  color: var(--chrome-status);
+  color: var(--chrome-text-muted);
   font-size: 0.8rem;
   cursor: pointer;
 }
 
 .belt-chevron:hover {
-  color: var(--chrome-primary-action);
+  color: var(--chrome-text);
+  background: transparent;
 }
 
 .belt-body {
@@ -1221,7 +1299,7 @@ button[data-action="open-planet-dialog"] {
   flex-direction: column;
   gap: var(--space-1);
   margin-top: var(--space-1);
-  border-left: 1px solid var(--chrome-line);
+  border-left: 1px solid var(--chrome-line-strong);
   padding-left: var(--space-2);
 }
 
@@ -1235,7 +1313,7 @@ button[data-action="open-planet-dialog"] {
 }
 
 .belt-body .field label {
-  font-size: 0.68rem;
+  font-size: 0.7rem;
 }
 
 .belt-body .field-value input[type="number"] {
