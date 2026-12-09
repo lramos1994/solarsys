@@ -18,7 +18,8 @@ concurrency:
 
 jobs:
   verify:
-    name: Lint, typecheck, architecture, tests, and build
+    # Keep exact job name: required by branch protection on main.
+    name: Typecheck and headless tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
