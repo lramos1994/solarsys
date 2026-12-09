@@ -27,8 +27,9 @@ async function measure(page: Page): Promise<{ fps: number; rocks: number; nodes:
   return page.evaluate(async (duration) => {
     const svg = document.querySelector('#preview svg');
     // Baked form (GEN-026): rocks are silhouette subpaths.
-    const rocks = [...document.querySelectorAll('#preview [data-role="asteroid-silhouettes"]')]
-      .reduce((sum, path) => sum + ((path.getAttribute('d') ?? '').split('M').length - 1), 0);
+    const rocks = [
+      ...document.querySelectorAll('#preview [data-role="asteroid-silhouettes"]'),
+    ].reduce((sum, path) => sum + ((path.getAttribute('d') ?? '').split('M').length - 1), 0);
     const nodes = svg === null ? 0 : svg.getElementsByTagName('*').length;
 
     let frames = 0;
@@ -88,8 +89,8 @@ test('measure belt cadence across rock counts at 1500px', async ({ page }, testI
 
     rows.push(
       `count=${count} centre=${centre}% thick=${thickness}% -> ` +
-      `rocks=${measured.rocks} nodes=${measured.nodes} fps=${measured.fps.toFixed(1)}` +
-      `${measured.fps >= MINIMUM_FPS ? '' : '  <-- BELOW BUDGET'}`,
+        `rocks=${measured.rocks} nodes=${measured.nodes} fps=${measured.fps.toFixed(1)}` +
+        `${measured.fps >= MINIMUM_FPS ? '' : '  <-- BELOW BUDGET'}`,
     );
   }
 
@@ -111,8 +112,9 @@ test('measure belt cadence across rock counts at 1500px', async ({ page }, testI
 
       for (let i = 1; i < times; i += 1) group.innerHTML += original;
 
-      const rocks = [...document.querySelectorAll('#preview [data-role="asteroid-silhouettes"]')]
-        .reduce((sum, path) => sum + ((path.getAttribute('d') ?? '').split('M').length - 1), 0);
+      const rocks = [
+        ...document.querySelectorAll('#preview [data-role="asteroid-silhouettes"]'),
+      ].reduce((sum, path) => sum + ((path.getAttribute('d') ?? '').split('M').length - 1), 0);
       const svg = document.querySelector('#preview svg');
       const nodes = svg === null ? 0 : svg.getElementsByTagName('*').length;
 
@@ -122,7 +124,10 @@ test('measure belt cadence across rock counts at 1500px', async ({ page }, testI
       await new Promise<void>((resolve) => {
         const tick = (): void => {
           frames += 1;
-          if (performance.now() - started >= 1000) { resolve(); return; }
+          if (performance.now() - started >= 1000) {
+            resolve();
+            return;
+          }
           requestAnimationFrame(tick);
         };
         requestAnimationFrame(tick);
@@ -136,7 +141,7 @@ test('measure belt cadence across rock counts at 1500px', async ({ page }, testI
     if (probe !== null) {
       rows.push(
         `HEADROOM x${multiplier} -> rocks=${probe.rocks} nodes=${probe.nodes} ` +
-        `fps=${probe.fps.toFixed(1)}${probe.fps >= MINIMUM_FPS ? '' : '  <-- BELOW BUDGET'}`,
+          `fps=${probe.fps.toFixed(1)}${probe.fps >= MINIMUM_FPS ? '' : '  <-- BELOW BUDGET'}`,
       );
     }
   }

@@ -1,9 +1,10 @@
 import {
   ChevronRight,
-  Dices,
+  Code2,
   Download,
   Frame,
-  Info,
+  Layers,
+  Link2,
   Maximize,
   Moon,
   Orbit,
@@ -12,9 +13,8 @@ import {
   Play,
   Plus,
   Radius,
+  RotateCcw,
   Ruler,
-  Smartphone,
-  Sparkles,
   Sun,
   Timer,
   Trash2,
@@ -48,8 +48,6 @@ const ICONS = {
   canvas: Frame,
   preset: Maximize,
   palette: Palette,
-  seed: Sparkles,
-  newSeed: Dices,
   planet: Orbit,
   size: Ruler,
   distance: Radius,
@@ -62,8 +60,10 @@ const ICONS = {
   play: Play,
   pause: Pause,
   download: Download,
-  smartphone: Smartphone,
-  info: Info,
+  share: Link2,
+  reset: RotateCcw,
+  code: Code2,
+  layers: Layers,
 } as const satisfies Record<string, readonly IconNode[]>;
 
 export type IconName = keyof typeof ICONS;
@@ -104,14 +104,13 @@ function serializeAttributes(attributes: IconAttributes): string {
  */
 export function icon(name: IconName, options: IconOptions = {}): string {
   const nodes = ICONS[name] as readonly IconNode[];
-  const className = options.className === undefined
-    ? 'icon'
-    : `icon ${options.className}`;
+  const className = options.className === undefined ? 'icon' : `icon ${options.className}`;
 
   // Decorative by default; announced only on explicit opt-in (UI-008).
-  const accessibility = options.label === undefined
-    ? 'aria-hidden="true" focusable="false"'
-    : `role="img" aria-label="${escapeAttribute(options.label)}" focusable="false"`;
+  const accessibility =
+    options.label === undefined
+      ? 'aria-hidden="true" focusable="false"'
+      : `role="img" aria-label="${escapeAttribute(options.label)}" focusable="false"`;
 
   const children = nodes
     .map(([tag, attributes]) => `<${tag} ${serializeAttributes(attributes)}/>`)

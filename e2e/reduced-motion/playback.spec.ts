@@ -98,7 +98,10 @@ test.describe('playback control', () => {
     await width.blur();
 
     await expect(page.locator('#preview svg')).toHaveAttribute('viewBox', /1645/);
-    expect(await observedDisplacement(page), 'the regenerated scene resumed on its own').toBeLessThan(1);
+    expect(
+      await observedDisplacement(page),
+      'the regenerated scene resumed on its own',
+    ).toBeLessThan(1);
   });
 
   test('a paused regeneration keeps planets on their orbits', async ({ page }) => {
@@ -123,7 +126,10 @@ test.describe('playback control', () => {
     // 20% of the 300-unit scene radius on the default 600x600 canvas.
     await size.fill('20');
     await size.blur();
-    await expect(page.locator('#preview [data-role="planet-body"]').first()).toHaveAttribute('r', '100');
+    await expect(page.locator('#preview [data-role="planet-body"]').first()).toHaveAttribute(
+      'r',
+      '100',
+    );
 
     const [planetBox, orbitBox] = await Promise.all([planet.boundingBox(), orbit.boundingBox()]);
 
@@ -139,9 +145,13 @@ test.describe('playback control', () => {
     const margin = 40;
 
     expect(cx, 'planet left its orbit horizontally').toBeGreaterThan(orbitBox.x - margin);
-    expect(cx, 'planet left its orbit horizontally').toBeLessThan(orbitBox.x + orbitBox.width + margin);
+    expect(cx, 'planet left its orbit horizontally').toBeLessThan(
+      orbitBox.x + orbitBox.width + margin,
+    );
     expect(cy, 'planet left its orbit vertically').toBeGreaterThan(orbitBox.y - margin);
-    expect(cy, 'planet left its orbit vertically').toBeLessThan(orbitBox.y + orbitBox.height + margin);
+    expect(cy, 'planet left its orbit vertically').toBeLessThan(
+      orbitBox.y + orbitBox.height + margin,
+    );
   });
 
   test('shows no reduced-motion notice when the preference is absent', async ({ page }) => {

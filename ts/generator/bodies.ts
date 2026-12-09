@@ -1,11 +1,11 @@
 import { rgba } from './color';
 import type { IdGenerator } from './ids';
+import { randomInt, round } from './math';
 import type { Canvas } from './orbit';
 import {
   type BodyColors,
   type Palette,
   planetColors,
-  SUN_TYPES,
   sunColors,
   type SunColors,
   type SunType,
@@ -13,16 +13,6 @@ import {
 import type { Prng } from './prng';
 
 export { SUN_TYPES, type SunType } from './palette';
-
-/** Round to the two-decimal precision the baseline emits. */
-function round(value: number): number {
-  return Math.round(value * 100) / 100;
-}
-
-/** Integer in `[min, max]`, drawn from the supplied seeded generator. */
-function randomInt(random: Prng, min: number, max: number): number {
-  return min + Math.floor(random.next() * (max - min + 1));
-}
 
 const DEFAULT_SUN_TYPE: SunType = 'YellowDwarf';
 
@@ -98,22 +88,23 @@ export function renderSun(
   const glowId = ids.next('sun-glow');
   const tones = sunColors(palette, type);
 
-  const spotLayer = options.random === undefined
-    ? ''
-    : (() => {
-        const random = options.random as Prng;
-        const spotId = ids.next('sun-spots');
-        const duration = randomInt(random, 40, 120);
+  const spotLayer =
+    options.random === undefined
+      ? ''
+      : (() => {
+          const random = options.random as Prng;
+          const spotId = ids.next('sun-spots');
+          const duration = randomInt(random, 40, 120);
 
-        return (
-          `<defs><clipPath id="clip-${spotId}"><circle cx="${cx}" cy="${cy}" r="${radius}"/></clipPath></defs>` +
-          `<g id="${spotId}" data-role="sun-spots" clip-path="url(#clip-${spotId})">` +
-          renderSunSpots(radius, tones, random, cx, cy) +
-          `<animateTransform attributeName="transform" type="rotate"` +
-          ` from="0 ${cx} ${cy}" to="360 ${cx} ${cy}" dur="${duration}s" repeatCount="indefinite"/>` +
-          `</g>`
-        );
-      })();
+          return (
+            `<defs><clipPath id="clip-${spotId}"><circle cx="${cx}" cy="${cy}" r="${radius}"/></clipPath></defs>` +
+            `<g id="${spotId}" data-role="sun-spots" clip-path="url(#clip-${spotId})">` +
+            renderSunSpots(radius, tones, random, cx, cy) +
+            `<animateTransform attributeName="transform" type="rotate"` +
+            ` from="0 ${cx} ${cy}" to="360 ${cx} ${cy}" dur="${duration}s" repeatCount="indefinite"/>` +
+            `</g>`
+          );
+        })();
 
   return (
     `<defs><radialGradient id="${glowId}">` +

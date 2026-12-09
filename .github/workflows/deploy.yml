@@ -33,7 +33,12 @@ jobs:
         run: npm ci
 
       - name: Build
+        env:
+          ENABLE_ANALYTICS: 'true'
         run: npm run build
+
+      - name: Build architecture site
+        run: npm run architecture:build
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

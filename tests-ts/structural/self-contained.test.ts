@@ -136,10 +136,7 @@ describe('no external resources', () => {
   });
 
   it('detects an external reference when one is present (control)', () => {
-    const injected = SCENE.replace(
-      '</svg>',
-      '<image href="https://example.com/a.png"/></svg>',
-    );
+    const injected = SCENE.replace('</svg>', '<image href="https://example.com/a.png"/></svg>');
 
     expect(externalReferences(injected).length).toBeGreaterThan(0);
   });

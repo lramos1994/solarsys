@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { inspectStructure } from '../helpers/structure';
 import { PALETTE_NAMES } from '../../ts/generator/palette';
-import {
-  generateScene,
-  type PlanetParams,
-  type SceneParams,
-} from '../../ts/generator/scene';
+import { generateScene, type PlanetParams, type SceneParams } from '../../ts/generator/scene';
 
 /**
  * Task 2.15 (QLT-002, QLT-003, EXP-004): determinism and integrity sweep.
@@ -38,10 +34,7 @@ function planetsFor(count: number): PlanetParams[] {
             number,
             number,
           ]),
-    moon:
-      index % 3 === 1
-        ? false
-        : { size: 2 + (index % 3), distance: 10 + index * 2 },
+    moon: index % 3 === 1 ? false : { size: 2 + (index % 3), distance: 10 + index * 2 },
   }));
 }
 
@@ -164,10 +157,7 @@ describe('integrity sweep', () => {
 
   it('actually inspected identifiers and references, not empty documents', () => {
     const report = inspectStructure(
-      generateScene(
-        { canvas: { width: 300, height: 300 }, planets: planetsFor(3) },
-        42,
-      ),
+      generateScene({ canvas: { width: 300, height: 300 }, planets: planetsFor(3) }, 42),
     );
 
     expect(report.ids.length).toBeGreaterThan(10);

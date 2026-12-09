@@ -38,7 +38,9 @@ function dataUrl(svg: string): string {
 async function waitForInlineScene(page: Page): Promise<void> {
   await expect(page.locator('svg.solarsys')).toBeVisible();
   await expect
-    .poll(async () => (await page.locator('g[data-role="planet"]').first().boundingBox())?.width ?? 0)
+    .poll(
+      async () => (await page.locator('g[data-role="planet"]').first().boundingBox())?.width ?? 0,
+    )
     .toBeGreaterThan(0);
 }
 
@@ -91,9 +93,7 @@ async function observedPlanetDisplacement(page: Page): Promise<number> {
 
 test.describe('generated scene animates standalone', () => {
   test.beforeEach(async ({ page }) => {
-    await page.setContent(
-      `<!doctype html><html><body style="margin:0">${SCENE}</body></html>`,
-    );
+    await page.setContent(`<!doctype html><html><body style="margin:0">${SCENE}</body></html>`);
     await waitForInlineScene(page);
   });
 

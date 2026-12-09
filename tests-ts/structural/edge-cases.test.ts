@@ -66,19 +66,16 @@ describe('overflowing orbital distance', () => {
   const document = parse(svg);
 
   it('emits the overflowing geometry unmodified', () => {
-    const rendered = document
-      .querySelector('path[data-role="orbit"]')
-      ?.getAttribute('d');
+    const rendered = document.querySelector('path[data-role="orbit"]')?.getAttribute('d');
 
     expect(rendered).toBe(orbitPath(BASE.canvas, OVERFLOW));
   });
 
   it('does not clamp the orbit to the canvas', () => {
-    const numbers = (
-      document.querySelector('path[data-role="orbit"]')?.getAttribute('d') ?? ''
-    )
-      .match(/-?\d+(?:\.\d+)?/g)
-      ?.map(Number) ?? [];
+    const numbers =
+      (document.querySelector('path[data-role="orbit"]')?.getAttribute('d') ?? '')
+        .match(/-?\d+(?:\.\d+)?/g)
+        ?.map(Number) ?? [];
 
     expect(Math.min(...numbers)).toBeLessThan(0);
     expect(Math.max(...numbers)).toBeGreaterThan(BASE.canvas.width);

@@ -198,9 +198,7 @@ function parseBounded(
   const grammar = step < 1 ? /^-?\d+(\.\d)?$/ : /^-?\d+$/;
 
   if (!grammar.test(trimmed)) {
-    const kind = step < 1
-      ? `a number with at most one decimal place`
-      : `a whole number`;
+    const kind = step < 1 ? `a number with at most one decimal place` : `a whole number`;
 
     errors.push({ field, message: `${label} must be ${kind} from ${range}.` });
     return null;
@@ -246,7 +244,7 @@ export function halfExtent(canvas: Canvas): number {
  * the smallest permitted planet instead of outside it (CTL-015).
  */
 export function resolvePercent(percent: number, reference: number): number {
-  return percent * reference / 100;
+  return (percent * reference) / 100;
 }
 
 function parseDistance(
@@ -287,9 +285,7 @@ function parseDistance(
     return null;
   }
 
-  const values = parts.map((part) =>
-    resolve(parseBounded(part, 'orbitDistance', errors, context)),
-  );
+  const values = parts.map((part) => resolve(parseBounded(part, 'orbitDistance', errors, context)));
 
   if (values.some((value) => value === null)) {
     return null;
@@ -298,7 +294,7 @@ function parseDistance(
   const parsed = values as number[];
   return parsed.length === 1
     ? parsed[0]!
-    : [parsed[0]!, parsed[1]!, parsed[2]!, parsed[3]!] as const;
+    : ([parsed[0]!, parsed[1]!, parsed[2]!, parsed[3]!] as const);
 }
 
 function parseMoon(
@@ -337,7 +333,7 @@ function parseRing(
     return raw;
   }
 
-  const type = RING_TYPES.includes(raw.type as RingType) ? raw.type as RingType : null;
+  const type = RING_TYPES.includes(raw.type as RingType) ? (raw.type as RingType) : null;
 
   if (type === null) {
     errors.push({
@@ -441,18 +437,12 @@ function resolveBeltCount(
   thicknessPercent: number,
   reference: number,
 ): number {
-  const canvasFactor = Math.pow(
-    reference / BELT_REFERENCE_HALF_EXTENT,
-    2 - 2 * BELT_SIZE_DAMPING,
-  );
+  const canvasFactor = Math.pow(reference / BELT_REFERENCE_HALF_EXTENT, 2 - 2 * BELT_SIZE_DAMPING);
   const bandFactor =
     (centrePercent * thicknessPercent) /
     (BELT_DEFAULT_CENTRE_PERCENT * BELT_DEFAULT_THICKNESS_PERCENT);
 
-  return Math.min(
-    BELT_RENDER_CAP,
-    Math.max(1, Math.round(count * canvasFactor * bandFactor)),
-  );
+  return Math.min(BELT_RENDER_CAP, Math.max(1, Math.round(count * canvasFactor * bandFactor)));
 }
 
 /** The shipped default band, which the authored count is a density against. */
@@ -476,7 +466,7 @@ function parseAsteroidBelt(
   }
 
   const rawType = raw.type === undefined ? DEFAULT_BELT_TYPE : raw.type;
-  const type = BELT_TYPES.includes(rawType as BeltType) ? rawType as BeltType : null;
+  const type = BELT_TYPES.includes(rawType as BeltType) ? (rawType as BeltType) : null;
 
   if (type === null) {
     errors.push({
@@ -488,11 +478,7 @@ function parseAsteroidBelt(
   const count = parseBounded(raw.count, 'asteroidCount', errors);
   const sizePercent = parseBounded(raw.sizePercent, 'asteroidSize', errors);
   const centrePercent = parseBounded(raw.centrePercent, 'asteroidCentre', errors);
-  const thicknessPercent = parseBounded(
-    raw.thicknessPercent,
-    'asteroidThickness',
-    errors,
-  );
+  const thicknessPercent = parseBounded(raw.thicknessPercent, 'asteroidThickness', errors);
   const period = parseBounded(raw.period, 'asteroidPeriod', errors);
 
   if (
@@ -527,11 +513,12 @@ export function validateScene(input: RawSceneInput): ValidationResult {
   const height = parseBounded(input.canvasHeight, 'canvasHeight', errors);
   const seed = parseBounded(input.seed, 'seed', errors);
 
-  const palette = input.palette === RANDOM_PALETTE
-    ? undefined
-    : PALETTE_NAMES.includes(input.palette as PaletteName)
-      ? input.palette as PaletteName
-      : null;
+  const palette =
+    input.palette === RANDOM_PALETTE
+      ? undefined
+      : PALETTE_NAMES.includes(input.palette as PaletteName)
+        ? (input.palette as PaletteName)
+        : null;
 
   if (palette === null) {
     errors.push({
@@ -541,7 +528,7 @@ export function validateScene(input: RawSceneInput): ValidationResult {
   }
 
   const rawSunType = input.sunType === undefined ? DEFAULT_SUN_SELECTION : input.sunType;
-  const sunType = SUN_TYPES.includes(rawSunType as SunType) ? rawSunType as SunType : null;
+  const sunType = SUN_TYPES.includes(rawSunType as SunType) ? (rawSunType as SunType) : null;
 
   if (sunType === null) {
     errors.push({
@@ -555,9 +542,7 @@ export function validateScene(input: RawSceneInput): ValidationResult {
   // Authored percentages resolve against the canvas that was just validated
   // (CTL-014). An invalid canvas short-circuits before any dependent
   // resolution, so a rejected width never produces a bogus geometry.
-  const reference = width === null || height === null
-    ? null
-    : halfExtent({ width, height });
+  const reference = width === null || height === null ? null : halfExtent({ width, height });
 
   // The belt is proportional too (CTL-017), so it resolves against the same
   // reference and only after the canvas has been validated.
@@ -567,12 +552,10 @@ export function validateScene(input: RawSceneInput): ValidationResult {
     const context = `planet ${index + 1}`;
     const errorStart = errors.length;
     const size = parseBounded(planet.size, 'planetSize', errors, context);
-    const planetRadius = size === null || reference === null
-      ? null
-      : resolvePercent(size, reference);
-    const distance = reference === null
-      ? null
-      : parseDistance(planet.distance, errors, context, reference);
+    const planetRadius =
+      size === null || reference === null ? null : resolvePercent(size, reference);
+    const distance =
+      reference === null ? null : parseDistance(planet.distance, errors, context, reference);
     const moon = parseMoon(planet.moon, errors, context, planetRadius);
     const ring = parseRing(planet.ring, errors, context);
 

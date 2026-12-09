@@ -42,9 +42,7 @@ describe('sun rendering', () => {
     );
   });
   it('centres the sun on the canvas centre', () => {
-    const document = parse(
-      renderSun({ width: 300, height: 180 }, PALETTE, createIdGenerator(1)),
-    );
+    const document = parse(renderSun({ width: 300, height: 180 }, PALETTE, createIdGenerator(1)));
     const body = document.querySelector('circle[data-sun-body]');
 
     expect(body?.getAttribute('cx')).toBe('150');
@@ -52,9 +50,7 @@ describe('sun rendering', () => {
   });
 
   it('renders concentric bands, a highlight, a corona ring and a glow', () => {
-    const document = parse(
-      renderSun({ width: 300, height: 300 }, PALETTE, createIdGenerator(1)),
-    );
+    const document = parse(renderSun({ width: 300, height: 300 }, PALETTE, createIdGenerator(1)));
 
     expect(document.querySelectorAll('circle[data-role="sun-band"]').length).toBeGreaterThanOrEqual(
       2,
@@ -65,9 +61,7 @@ describe('sun rendering', () => {
   });
 
   it('extends the glow beyond the sun body', () => {
-    const document = parse(
-      renderSun({ width: 300, height: 300 }, PALETTE, createIdGenerator(1)),
-    );
+    const document = parse(renderSun({ width: 300, height: 300 }, PALETTE, createIdGenerator(1)));
     const glow = Number(document.querySelector('circle[data-role="sun-glow"]')?.getAttribute('r'));
     const body = Number(document.querySelector('circle[data-sun-body]')?.getAttribute('r'));
 
@@ -91,9 +85,9 @@ describe('sun type and rotation', () => {
 
   it('re-tones the sun per authored type', () => {
     const bandsFor = (type: 'YellowDwarf' | 'RedGiant' | 'WhiteDwarf'): string | null =>
-      parse(
-        renderSun({ width: 300, height: 300 }, PALETTE, createIdGenerator(1), { type }),
-      ).querySelector('circle[data-sun-body]')?.getAttribute('fill') ?? null;
+      parse(renderSun({ width: 300, height: 300 }, PALETTE, createIdGenerator(1), { type }))
+        .querySelector('circle[data-sun-body]')
+        ?.getAttribute('fill') ?? null;
 
     const tones = new Set([bandsFor('YellowDwarf'), bandsFor('RedGiant'), bandsFor('WhiteDwarf')]);
 
@@ -101,9 +95,7 @@ describe('sun type and rotation', () => {
   });
 
   it('omits the rotating spot layer when no generator is supplied', () => {
-    const document = parse(
-      renderSun({ width: 300, height: 300 }, PALETTE, createIdGenerator(1)),
-    );
+    const document = parse(renderSun({ width: 300, height: 300 }, PALETTE, createIdGenerator(1)));
 
     expect(document.querySelector('[data-role="sun-spots"]')).toBeNull();
   });
@@ -193,9 +185,7 @@ describe('planet rendering', () => {
   });
 
   it('produces a structurally sound fragment with resolved references', () => {
-    const report = inspectStructure(
-      `<svg xmlns="http://www.w3.org/2000/svg">${planet()}</svg>`,
-    );
+    const report = inspectStructure(`<svg xmlns="http://www.w3.org/2000/svg">${planet()}</svg>`);
 
     expect(report.violations).toEqual([]);
   });

@@ -53,9 +53,7 @@ describe('the artefact animates unconditionally', () => {
   });
 
   it('animates one planet group per configured planet', () => {
-    expect(document.querySelectorAll('[data-role="planet"]')).toHaveLength(
-      PARAMS.planets.length,
-    );
+    expect(document.querySelectorAll('[data-role="planet"]')).toHaveLength(PARAMS.planets.length);
 
     for (const planet of document.querySelectorAll('[data-role="planet"]')) {
       expect(planet.querySelectorAll('animateMotion').length).toBeGreaterThan(0);
@@ -70,9 +68,7 @@ describe('the artefact animates unconditionally', () => {
     expect(comets.length).toBeGreaterThan(0);
 
     for (const element of [...belts, ...comets]) {
-      expect(
-        element.querySelectorAll('animateMotion, animateTransform').length,
-      ).toBeGreaterThan(0);
+      expect(element.querySelectorAll('animateMotion, animateTransform').length).toBeGreaterThan(0);
     }
   });
 });
@@ -96,10 +92,7 @@ describe('playback control never enters the artefact', () => {
 describe('the scene stays sound without the twins', () => {
   it('keeps the scene well-formed with resolved references', () => {
     for (let seed = 0; seed < 6; seed += 1) {
-      expect(
-        inspectStructure(generateScene(PARAMS, seed)).violations,
-        `seed ${seed}`,
-      ).toEqual([]);
+      expect(inspectStructure(generateScene(PARAMS, seed)).violations, `seed ${seed}`).toEqual([]);
     }
   });
 

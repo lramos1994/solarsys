@@ -25,10 +25,7 @@ type ChannelContrast = {
   max: number;
 };
 
-async function setValue(
-  control: import('@playwright/test').Locator,
-  value: string,
-): Promise<void> {
+async function setValue(control: import('@playwright/test').Locator, value: string): Promise<void> {
   await control.fill(value);
   await control.blur();
 }
@@ -72,7 +69,9 @@ async function requireDenseBeltDetail(page: Page): Promise<{
     const select = document.querySelector<HTMLSelectElement>('[data-control="beltType"]');
     const belt = document.querySelector<SVGGElement>('#preview [data-role="asteroid-belt"]');
     // Baked form (GEN-026): rocks are silhouette subpaths in opacity clusters.
-    const clusters = [...document.querySelectorAll<SVGGElement>('#preview [data-role="asteroid-cluster"]')];
+    const clusters = [
+      ...document.querySelectorAll<SVGGElement>('#preview [data-role="asteroid-cluster"]'),
+    ];
 
     if (select === null) {
       throw new Error('Cannot inspect belt detail: the belt type control is missing.');
@@ -119,8 +118,8 @@ async function requireDenseBeltDetail(page: Page): Promise<{
     const silhouetteFill = getComputedStyle(silhouettes).fill;
     const highlightFill = getComputedStyle(highlights).fill;
     const shadowFill = getComputedStyle(shadows).fill;
-    const toneOrder = [...first.children].map((node) =>
-      node.getAttribute('data-role') ?? node.tagName,
+    const toneOrder = [...first.children].map(
+      (node) => node.getAttribute('data-role') ?? node.tagName,
     );
 
     const sampleBodies = clusters.slice(0, 3).map((node) => {
@@ -168,7 +167,9 @@ async function measureCadence(page: Page): Promise<{
     const stars = svg.querySelectorAll('[data-role="star"]').length;
 
     if (nodes === 0 || stars === 0) {
-      throw new Error(`Cannot measure cadence: rendered SVG has ${nodes} nodes and ${stars} stars.`);
+      throw new Error(
+        `Cannot measure cadence: rendered SVG has ${nodes} nodes and ${stars} stars.`,
+      );
     }
 
     const startedAt = performance.now();
@@ -216,7 +217,15 @@ async function measureCadence(page: Page): Promise<{
 /** GEN-028 distribution line. Never report fps without it for the starfield. */
 function cadenceLine(
   label: string,
-  cadence: { fps: number; nodes: number; stars: number; p50: number; p95: number; worst: number; framesOver25ms: number },
+  cadence: {
+    fps: number;
+    nodes: number;
+    stars: number;
+    p50: number;
+    p95: number;
+    worst: number;
+    framesOver25ms: number;
+  },
 ): string {
   return (
     `${label} rendered ${cadence.nodes} nodes / ${cadence.stars} stars at ` +
@@ -263,7 +272,9 @@ test.describe('preview animation cadence (GEN-016)', () => {
 });
 
 test.describe('configurable asteroid belt cadence (GEN-018)', () => {
-  test('keeps a maximum configured belt at the maximum canvas animatable', async ({ page }, testInfo) => {
+  test('keeps a maximum configured belt at the maximum canvas animatable', async ({
+    page,
+  }, testInfo) => {
     test.skip(testInfo.project.name !== 'chromium', 'Cadence budget is established in Chromium.');
 
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -279,8 +290,13 @@ test.describe('configurable asteroid belt cadence (GEN-018)', () => {
     await setValue(page.locator('[data-control="asteroidCount"]'), '500');
 
     const beltEvidenceByType: Array<
-      ReturnType<typeof channelContrast> &
-      { type: BeltType; selectedType: string; asteroidCount: number; clusterCount: number; sampleBodies: Array<{ x: number; y: number; width: number; height: number }>; }
+      ReturnType<typeof channelContrast> & {
+        type: BeltType;
+        selectedType: string;
+        asteroidCount: number;
+        clusterCount: number;
+        sampleBodies: Array<{ x: number; y: number; width: number; height: number }>;
+      }
     > = [];
 
     for (const type of BELT_TYPES) {
@@ -317,8 +333,13 @@ test.describe('configurable asteroid belt cadence (GEN-018)', () => {
       ).toBeGreaterThan(0);
 
       for (const body of evidence.sampleBodies) {
-        expect(body.width, `${type} asteroid body width: ${JSON.stringify(body)}`).toBeGreaterThan(0);
-        expect(body.height, `${type} asteroid body height: ${JSON.stringify(body)}`).toBeGreaterThan(0);
+        expect(body.width, `${type} asteroid body width: ${JSON.stringify(body)}`).toBeGreaterThan(
+          0,
+        );
+        expect(
+          body.height,
+          `${type} asteroid body height: ${JSON.stringify(body)}`,
+        ).toBeGreaterThan(0);
       }
 
       beltEvidenceByType.push({
@@ -334,8 +355,10 @@ test.describe('configurable asteroid belt cadence (GEN-018)', () => {
     // Baked form: the rendered rock count is the silhouette subpath total,
     // already cross-checked against data-count by requireDenseBeltDetail.
     const asteroids = await page.evaluate(() =>
-      [...document.querySelectorAll('#preview [data-role="asteroid-silhouettes"]')]
-        .reduce((sum, path) => sum + ((path.getAttribute('d') ?? '').split('M').length - 1), 0),
+      [...document.querySelectorAll('#preview [data-role="asteroid-silhouettes"]')].reduce(
+        (sum, path) => sum + ((path.getAttribute('d') ?? '').split('M').length - 1),
+        0,
+      ),
     );
 
     // This is the measurement that sets BELT_RENDER_CAP (task 2.7). The count

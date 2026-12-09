@@ -74,8 +74,9 @@ describe('ring occlusion', () => {
     expect(Number(outer?.getAttribute('ry'))).toBeCloseTo(12.5, 2);
     // 5 concentric layers; one of them is the particulate tick path, the rest
     // are ellipses, so count by the layer marker rather than element type.
-    expect(document.querySelectorAll('[data-role="ring-back"] [data-role="ring-layer"]'))
-      .toHaveLength(5);
+    expect(
+      document.querySelectorAll('[data-role="ring-back"] [data-role="ring-layer"]'),
+    ).toHaveLength(5);
   });
 
   it('renders structurally distinct authored ring types', () => {
@@ -145,9 +146,7 @@ describe('ring occlusion', () => {
   });
 
   it('produces a structurally sound fragment with resolved references', () => {
-    const report = inspectStructure(
-      `<svg xmlns="http://www.w3.org/2000/svg">${render()}</svg>`,
-    );
+    const report = inspectStructure(`<svg xmlns="http://www.w3.org/2000/svg">${render()}</svg>`);
 
     expect(report.violations).toEqual([]);
   });
@@ -214,8 +213,11 @@ describe('ring layer detail (GEN-022)', () => {
     const compositions = RING_TYPES.map((type) => {
       const { back } = pieces(authoredMarkup(type));
 
-      return back.querySelectorAll('[data-role="ring-layer"]').length + ':' +
-        back.querySelectorAll('[data-ring-detail="ticks"]').length;
+      return (
+        back.querySelectorAll('[data-role="ring-layer"]').length +
+        ':' +
+        back.querySelectorAll('[data-ring-detail="ticks"]').length
+      );
     });
 
     expect(new Set(compositions).size).toBeGreaterThan(1);
@@ -224,20 +226,14 @@ describe('ring layer detail (GEN-022)', () => {
 
 describe('ring assignment determinism', () => {
   it('assigns the same rings for a repeated seed', () => {
-    const first = [0, 1, 2, 3].map((index) =>
-      ringAssignment(createPrng(99 + index), 10),
-    );
-    const second = [0, 1, 2, 3].map((index) =>
-      ringAssignment(createPrng(99 + index), 10),
-    );
+    const first = [0, 1, 2, 3].map((index) => ringAssignment(createPrng(99 + index), 10));
+    const second = [0, 1, 2, 3].map((index) => ringAssignment(createPrng(99 + index), 10));
 
     expect(first).toEqual(second);
   });
 
   it('assigns the same tilt for a repeated seed', () => {
-    expect(ringAssignment(createPrng(7), 10).tilt).toBe(
-      ringAssignment(createPrng(7), 10).tilt,
-    );
+    expect(ringAssignment(createPrng(7), 10).tilt).toBe(ringAssignment(createPrng(7), 10).tilt);
   });
 
   it('never assigns a ring to a small planet', () => {
@@ -247,8 +243,9 @@ describe('ring assignment determinism', () => {
   });
 
   it('assigns rings to some but not all large planets', () => {
-    const assigned = Array.from({ length: 200 }, (_, seed) =>
-      ringAssignment(createPrng(seed), 10).hasRing,
+    const assigned = Array.from(
+      { length: 200 },
+      (_, seed) => ringAssignment(createPrng(seed), 10).hasRing,
     );
 
     expect(assigned).toContain(true);
@@ -319,8 +316,8 @@ describe('ring inner edge stays anchored to the planet', () => {
     const document = parseHTML(
       `<html><body><svg xmlns="http://www.w3.org/2000/svg">${markup}</svg></body></html>`,
     ).document;
-    const radii = [...document.querySelectorAll('[data-role="ring-back"] ellipse')].map(
-      (ellipse) => Number(ellipse.getAttribute('rx')),
+    const radii = [...document.querySelectorAll('[data-role="ring-back"] ellipse')].map((ellipse) =>
+      Number(ellipse.getAttribute('rx')),
     );
 
     return Math.min(...radii) / planetRadius;
@@ -369,8 +366,10 @@ describe('ring particulate cue is a closed, arc-uniform tick pattern', () => {
     const document = parseHTML(
       `<html><body><svg xmlns="http://www.w3.org/2000/svg">${markup}</svg></body></html>`,
     ).document;
-    const path = document.querySelector('[data-role="ring-back"] [data-ring-detail="ticks"]')
-      ?.getAttribute('d') ?? '';
+    const path =
+      document
+        .querySelector('[data-role="ring-back"] [data-ring-detail="ticks"]')
+        ?.getAttribute('d') ?? '';
 
     const segments = [...path.matchAll(/M (-?[\d.]+) (-?[\d.]+) L (-?[\d.]+) (-?[\d.]+)/g)].map(
       (match) => ({ length: Math.hypot(+match[3]! - +match[1]!, +match[4]! - +match[2]!) }),

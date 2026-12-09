@@ -49,11 +49,7 @@ const COMPOSITING_STYLE =
  * than inside the translated content group, so assistive technology reads the
  * scene summary before any geometry (QLT-004).
  */
-export function documentShell(
-  canvas: Canvas,
-  content: string,
-  metadata = '',
-): string {
+export function documentShell(canvas: Canvas, content: string, metadata = ''): string {
   const viewBoxWidth = canvas.width + CANVAS_MARGIN;
   const viewBoxHeight = canvas.height + CANVAS_MARGIN;
 

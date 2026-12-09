@@ -71,9 +71,7 @@ describe('orbit geometry parity with the PHP oracle', () => {
 
       it('matches every reference coordinate within tolerance', () => {
         expected.numbers.forEach((reference, index) => {
-          expect(Math.abs(actual.numbers[index]! - reference)).toBeLessThanOrEqual(
-            TOLERANCE,
-          );
+          expect(Math.abs(actual.numbers[index]! - reference)).toBeLessThanOrEqual(TOLERANCE);
         });
       });
 

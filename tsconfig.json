@@ -17,5 +17,5 @@
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["ts/**/*.ts", "tests-ts/**/*.ts", "e2e/**/*.ts", "*.config.ts"]
+  "include": ["ts/**/*.ts", "tests-ts/**/*.ts", "e2e/**/*.ts", "scripts/**/*.ts", "*.config.ts"]
 }

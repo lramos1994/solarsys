@@ -1,5 +1,6 @@
 import { renderPlanetBody, type PlanetBodyOptions } from './bodies';
 import type { IdGenerator } from './ids';
+import { randomInt, round } from './math';
 import type { Palette, RingColors } from './palette';
 import { ringColors } from './palette';
 import type { Prng } from './prng';
@@ -24,10 +25,7 @@ export const MAX_AUTHORED_RING_TILT = 0.58;
 
 /** `sin(inclinationDegrees)`, capped so the ring never reads as a halo. */
 function resolveAuthoredTilt(inclinationDegrees: number): number {
-  return Math.min(
-    MAX_AUTHORED_RING_TILT,
-    Math.sin((inclinationDegrees * Math.PI) / 180),
-  );
+  return Math.min(MAX_AUTHORED_RING_TILT, Math.sin((inclinationDegrees * Math.PI) / 180));
 }
 
 export const RING_TYPES = ['Thin', 'Banded', 'Wide'] as const;
@@ -47,14 +45,6 @@ const RING_CHANCE = 45;
 /** Rotation applied to both ring pieces so the ring reads as tilted. */
 const RING_ROTATION = -18;
 
-function round(value: number): number {
-  return Math.round(value * 100) / 100;
-}
-
-function randomInt(random: Prng, min: number, max: number): number {
-  return min + Math.floor(random.next() * (max - min + 1));
-}
-
 export interface RingAssignment {
   hasRing: boolean;
   tilt: number;
@@ -69,10 +59,7 @@ export interface RingAssignment {
 export function ringAssignment(random: Prng, size: number): RingAssignment {
   const eligible = size >= MIN_RINGED_SIZE;
   const hasRing = eligible && randomInt(random, 0, 100) < RING_CHANCE;
-  const tilt = Math.max(
-    MIN_RING_TILT,
-    Math.min(MAX_RING_TILT, randomInt(random, 15, 32) / 100),
-  );
+  const tilt = Math.max(MIN_RING_TILT, Math.min(MAX_RING_TILT, randomInt(random, 15, 32) / 100));
 
   return { hasRing, tilt };
 }
@@ -101,7 +88,7 @@ const INNER_EDGE = 1.32;
 const MAX_INNER_SCALE = 0.92;
 
 function geometry(r: number, tilt: number, sizePercent = 210): RingGeometry {
-  const outerRadius = r * sizePercent / 100;
+  const outerRadius = (r * sizePercent) / 100;
 
   // The inner edge is pinned to the PLANET, not to a fixed fraction of the
   // ring's own outer radius. With a fixed fraction the gap scaled with
@@ -234,8 +221,7 @@ function tickPath(rx: number, ry: number, count: number, duty: number): string {
     const halfY = (dy / magnitude) * (length / 2);
 
     path +=
-      `M ${round(x - halfX)} ${round(y - halfY)}` +
-      ` L ${round(x + halfX)} ${round(y + halfY)}`;
+      `M ${round(x - halfX)} ${round(y - halfY)}` + ` L ${round(x + halfX)} ${round(y + halfY)}`;
   }
 
   return path;
@@ -346,11 +332,7 @@ function renderRingBack(
     })
     .join('');
 
-  return (
-    `<g data-role="ring-back" transform="rotate(${RING_ROTATION})">` +
-    bands +
-    `</g>`
-  );
+  return `<g data-role="ring-back" transform="rotate(${RING_ROTATION})">` + bands + `</g>`;
 }
 
 /**
@@ -436,14 +418,7 @@ export function renderPlanetWithRing(options: RingedPlanetOptions): string {
     return (
       renderRingBack(body.size, authoredTilt, body.palette, ring.type, ring.sizePercent) +
       renderPlanetBody(body) +
-      renderRingFront(
-        body.size,
-        authoredTilt,
-        body.palette,
-        body.ids,
-        ring.type,
-        ring.sizePercent,
-      )
+      renderRingFront(body.size, authoredTilt, body.palette, body.ids, ring.type, ring.sizePercent)
     );
   }
 

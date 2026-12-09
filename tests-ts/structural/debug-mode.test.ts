@@ -68,31 +68,23 @@ describe('debug mode exposes geometry', () => {
   const debug = parse(generateScene(PARAMS, 42, { debug: true }));
 
   it('renders orbit paths more visibly than in normal mode', () => {
-    const normalVisibility = strokeVisibility(
-      normal.querySelector('path[data-role="orbit"]'),
-    );
-    const debugVisibility = strokeVisibility(
-      debug.querySelector('path[data-role="orbit"]'),
-    );
+    const normalVisibility = strokeVisibility(normal.querySelector('path[data-role="orbit"]'));
+    const debugVisibility = strokeVisibility(debug.querySelector('path[data-role="orbit"]'));
 
     expect(debugVisibility).toBeGreaterThan(normalVisibility);
   });
 
   it('renders moon orbit paths, which are invisible in normal mode', () => {
-    expect(
-      strokeVisibility(normal.querySelector('path[data-role="moon-orbit"]')),
-    ).toBe(0);
-    expect(
-      strokeVisibility(debug.querySelector('path[data-role="moon-orbit"]')),
-    ).toBeGreaterThan(0);
+    expect(strokeVisibility(normal.querySelector('path[data-role="moon-orbit"]'))).toBe(0);
+    expect(strokeVisibility(debug.querySelector('path[data-role="moon-orbit"]'))).toBeGreaterThan(
+      0,
+    );
   });
 });
 
 describe('debug mode integrity', () => {
   it('produces a well-formed scene with resolved references', () => {
-    expect(
-      inspectStructure(generateScene(PARAMS, 42, { debug: true })).violations,
-    ).toEqual([]);
+    expect(inspectStructure(generateScene(PARAMS, 42, { debug: true })).violations).toEqual([]);
   });
 
   it('remains byte-identical for a repeated seed', () => {
@@ -102,15 +94,11 @@ describe('debug mode integrity', () => {
   });
 
   it('defaults to normal mode when no options are supplied', () => {
-    expect(generateScene(PARAMS, 42)).toBe(
-      generateScene(PARAMS, 42, { debug: false }),
-    );
+    expect(generateScene(PARAMS, 42)).toBe(generateScene(PARAMS, 42, { debug: false }));
   });
 
   it('differs from normal mode output', () => {
-    expect(generateScene(PARAMS, 42, { debug: true })).not.toBe(
-      generateScene(PARAMS, 42),
-    );
+    expect(generateScene(PARAMS, 42, { debug: true })).not.toBe(generateScene(PARAMS, 42));
   });
 
   it('keeps the canvas viewBox unchanged', () => {

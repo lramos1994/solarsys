@@ -4,11 +4,11 @@ name: CI
 # date) before merging, so a post-merge push re-run would test identical bytes.
 # Pushes to main only trigger the light Pages deploy.
 #
-# Scope: typecheck + the headless Vitest layers (geometry, determinism,
-# structural — no browser). The Playwright matrix (browser, interaction,
-# density, reduced-motion, presentation) is deliberately NOT run here: it is
-# calibrated for a developer machine and is flaky-slow on shared runners.
-# Run `npm run test:all` locally before opening a PR.
+# Scope: lint + typecheck + architecture validation + headless Vitest layers
+# (geometry, determinism, structural — no browser) + production build. The
+# Playwright matrix (browser, interaction, density, reduced-motion, presentation)
+# is deliberately NOT run here: it is calibrated for a developer machine and is
+# flaky-slow on shared runners. Run `npm run test:all` locally before opening a PR.
 on:
   pull_request:
 
@@ -18,6 +18,7 @@ concurrency:
 
 jobs:
   verify:
+    # Keep exact job name: required by branch protection on main.
     name: Typecheck and headless tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -34,8 +35,17 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Lint
+        run: npm run lint
+
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Validate architecture
+        run: npm run architecture:validate
+
       - name: Test (headless layers)
         run: npm run test
+
+      - name: Build
+        run: npm run build

@@ -48,14 +48,12 @@ const NUMERIC_CASES = [
   {
     field: 'planetSize',
     bound: BOUNDS.planetSize,
-    build: (value: string) =>
-      input({ planets: [{ size: value, distance: '120', moon: false }] }),
+    build: (value: string) => input({ planets: [{ size: value, distance: '120', moon: false }] }),
   },
   {
     field: 'orbitDistance',
     bound: BOUNDS.orbitDistance,
-    build: (value: string) =>
-      input({ planets: [{ size: '10', distance: value, moon: false }] }),
+    build: (value: string) => input({ planets: [{ size: '10', distance: value, moon: false }] }),
   },
   ...(['orbitLeft', 'orbitTop', 'orbitRight', 'orbitBottom'] as const).map((field) => ({
     field,
@@ -70,11 +68,13 @@ const NUMERIC_CASES = [
       };
 
       return input({
-        planets: [{
-          size: '10',
-          distance: { mode: 'custom', ...directions },
-          moon: false,
-        }],
+        planets: [
+          {
+            size: '10',
+            distance: { mode: 'custom', ...directions },
+            moon: false,
+          },
+        ],
       });
     },
   })),
@@ -111,46 +111,55 @@ const NUMERIC_CASES = [
   {
     field: 'ringSize',
     bound: BOUNDS.ringSize,
-    build: (value: string) => input({
-      planets: [{
-        size: '10',
-        distance: '120',
-        moon: false,
-        ring: { type: 'Banded', sizePercent: value, inclinationDegrees: '16' },
-      }],
-    }),
+    build: (value: string) =>
+      input({
+        planets: [
+          {
+            size: '10',
+            distance: '120',
+            moon: false,
+            ring: { type: 'Banded', sizePercent: value, inclinationDegrees: '16' },
+          },
+        ],
+      }),
   },
   {
     field: 'ringInclination',
     bound: BOUNDS.ringInclination,
-    build: (value: string) => input({
-      planets: [{
-        size: '10',
-        distance: '120',
-        moon: false,
-        ring: { type: 'Banded', sizePercent: '210', inclinationDegrees: value },
-      }],
-    }),
+    build: (value: string) =>
+      input({
+        planets: [
+          {
+            size: '10',
+            distance: '120',
+            moon: false,
+            ring: { type: 'Banded', sizePercent: '210', inclinationDegrees: value },
+          },
+        ],
+      }),
   },
-  ...([
-    ['asteroidCount', 'count'],
-    ['asteroidCentre', 'centrePercent'],
-    ['asteroidThickness', 'thicknessPercent'],
-    ['asteroidSize', 'sizePercent'],
-    ['asteroidPeriod', 'period'],
-  ] as const).map(([field, property]) => ({
+  ...(
+    [
+      ['asteroidCount', 'count'],
+      ['asteroidCentre', 'centrePercent'],
+      ['asteroidThickness', 'thicknessPercent'],
+      ['asteroidSize', 'sizePercent'],
+      ['asteroidPeriod', 'period'],
+    ] as const
+  ).map(([field, property]) => ({
     field,
     bound: BOUNDS[field],
-    build: (value: string) => input({
-      asteroidBelt: {
-        count: '130',
-        sizePercent: '0.7',
-        centrePercent: '84',
-        thicknessPercent: '6',
-        period: '163',
-        [property]: value,
-      },
-    }),
+    build: (value: string) =>
+      input({
+        asteroidBelt: {
+          count: '130',
+          sizePercent: '0.7',
+          centrePercent: '84',
+          thicknessPercent: '6',
+          period: '163',
+          [property]: value,
+        },
+      }),
   })),
 ] as const;
 
@@ -291,8 +300,9 @@ describe('belt type (CTL-012)', () => {
     const result = validateScene(input({ asteroidBelt: belt('molten') }));
 
     expect(result.ok).toBe(false);
-    expect(result.ok === false && result.errors.some((error) => error.field === 'beltType'))
-      .toBe(true);
+    expect(result.ok === false && result.errors.some((error) => error.field === 'beltType')).toBe(
+      true,
+    );
   });
 
   it('defaults to rocky when the type is omitted', () => {
@@ -345,30 +355,31 @@ describe('orbit bound (CTL-015, retiring CTL-013)', () => {
         bottom: '100',
         [direction]: '121',
       };
-      const result = validateScene(input({
-        planets: [{
-          size: '10',
-          distance: { mode: 'custom', ...extents },
-          moon: false,
-        }],
-      }));
+      const result = validateScene(
+        input({
+          planets: [
+            {
+              size: '10',
+              distance: { mode: 'custom', ...extents },
+              moon: false,
+            },
+          ],
+        }),
+      );
 
       expect(result.ok, `${direction} extent`).toBe(false);
-      expect(
-        result.ok === false && result.errors[0]?.field,
-      ).toBe(`orbit${direction.charAt(0).toUpperCase()}${direction.slice(1)}`);
+      expect(result.ok === false && result.errors[0]?.field).toBe(
+        `orbit${direction.charAt(0).toUpperCase()}${direction.slice(1)}`,
+      );
     }
   });
 
   it('keeps the default orbits 37/63/87 within the new bound', () => {
     for (const distance of [37, 63, 87]) {
-      expect(distance, `${distance} within bound`).toBeLessThanOrEqual(
-        BOUNDS.orbitDistance.max,
-      );
+      expect(distance, `${distance} within bound`).toBeLessThanOrEqual(BOUNDS.orbitDistance.max);
       expect(
-        validateScene(
-          input({ planets: [{ size: '10', distance: String(distance), moon: false }] }),
-        ).ok,
+        validateScene(input({ planets: [{ size: '10', distance: String(distance), moon: false }] }))
+          .ok,
       ).toBe(true);
     }
   });
@@ -411,9 +422,9 @@ describe('baseline invalid-input cases', () => {
   });
 
   it('rejects a zero planet size rather than rendering an invisible planet', () => {
-    expect(
-      validateScene(input({ planets: [{ size: '0', distance: '50', moon: false }] })).ok,
-    ).toBe(false);
+    expect(validateScene(input({ planets: [{ size: '0', distance: '50', moon: false }] })).ok).toBe(
+      false,
+    );
   });
 
   it('rejects an empty value', () => {
@@ -431,9 +442,7 @@ describe('baseline invalid-input cases', () => {
 
   it('accepts a four-value distance and rejects a malformed one (E-030)', () => {
     expect(
-      validateScene(
-        input({ planets: [{ size: '10', distance: '50,20,50,20', moon: false }] }),
-      ).ok,
+      validateScene(input({ planets: [{ size: '10', distance: '50,20,50,20', moon: false }] })).ok,
     ).toBe(true);
     expect(
       validateScene(input({ planets: [{ size: '10', distance: '10,20', moon: false }] })).ok,
@@ -474,10 +483,7 @@ describe('rejection semantics', () => {
     expect(result.ok).toBe(false);
 
     if (result.ok === false) {
-      expect(result.errors.map((error) => error.field)).toEqual([
-        'canvasWidth',
-        'canvasHeight',
-      ]);
+      expect(result.errors.map((error) => error.field)).toEqual(['canvasWidth', 'canvasHeight']);
     }
   });
 
@@ -559,21 +565,25 @@ describe('rejection semantics', () => {
   });
 
   it('rejects invalid authored ring and asteroid-belt configuration', () => {
-    const result = validateScene(input({
-      planets: [{
-        size: '10',
-        distance: '120',
-        moon: false,
-        ring: { type: 'Unknown', sizePercent: '301', inclinationDegrees: '4' },
-      }],
-      asteroidBelt: {
-        count: '501',
-        sizePercent: '3.1',
-        centrePercent: '111',
-        thicknessPercent: '41',
-        period: '29',
-      },
-    } as unknown as Partial<RawSceneInput>));
+    const result = validateScene(
+      input({
+        planets: [
+          {
+            size: '10',
+            distance: '120',
+            moon: false,
+            ring: { type: 'Unknown', sizePercent: '301', inclinationDegrees: '4' },
+          },
+        ],
+        asteroidBelt: {
+          count: '501',
+          sizePercent: '3.1',
+          centrePercent: '111',
+          thicknessPercent: '41',
+          period: '29',
+        },
+      } as unknown as Partial<RawSceneInput>),
+    );
 
     expect(result.ok).toBe(false);
 

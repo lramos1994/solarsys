@@ -16,12 +16,8 @@ export interface Canvas {
 export type OrbitDistance = number | readonly [number, number, number, number];
 
 /** Expand a scalar distance into its four-extent form. */
-function extents(
-  distance: OrbitDistance,
-): readonly [number, number, number, number] {
-  return typeof distance === 'number'
-    ? [distance, distance, distance, distance]
-    : distance;
+function extents(distance: OrbitDistance): readonly [number, number, number, number] {
+  return typeof distance === 'number' ? [distance, distance, distance, distance] : distance;
 }
 
 /**

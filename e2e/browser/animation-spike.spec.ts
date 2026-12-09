@@ -39,17 +39,12 @@ async function boxOf(page: Page, selector: string): Promise<{ x: number; y: numb
   return { x: box.x, y: box.y };
 }
 
-function moved(
-  first: { x: number; y: number },
-  second: { x: number; y: number },
-): number {
+function moved(first: { x: number; y: number }, second: { x: number; y: number }): number {
   return Math.hypot(second.x - first.x, second.y - first.y);
 }
 
 async function loadStandalone(page: Page): Promise<void> {
-  await page.setContent(
-    `<!doctype html><html><body style="margin:0">${SMIL_SCENE}</body></html>`,
-  );
+  await page.setContent(`<!doctype html><html><body style="margin:0">${SMIL_SCENE}</body></html>`);
   await page.waitForTimeout(100);
 }
 
@@ -85,7 +80,9 @@ test.describe('SMIL animation support', () => {
       description: `${testInfo.project.name}: ${distance.toFixed(2)}px`,
     });
 
-    expect(distance, `${testInfo.project.name} did not animate animateTransform`).toBeGreaterThan(1);
+    expect(distance, `${testInfo.project.name} did not animate animateTransform`).toBeGreaterThan(
+      1,
+    );
   });
 
   test('the scene renders at all', async ({ page }) => {

@@ -3,10 +3,7 @@ import type { Palette } from './palette';
 
 /** Escape text destined for XML character data. */
 export function escapeText(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 export interface SceneSummary {
@@ -14,6 +11,7 @@ export interface SceneSummary {
   palette: Palette;
   planetCount: number;
   moonCount: number;
+  hasAsteroidBelt?: boolean;
 }
 
 /** Human-readable title for the scene (QLT-004). */
@@ -24,9 +22,7 @@ export function sceneTitle(summary: SceneSummary): string {
     return 'Animated solar system with no planets';
   }
 
-  return `Animated solar system with ${planetCount} ${
-    planetCount === 1 ? 'planet' : 'planets'
-  }`;
+  return `Animated solar system with ${planetCount} ${planetCount === 1 ? 'planet' : 'planets'}`;
 }
 
 /**
@@ -37,12 +33,10 @@ export function sceneTitle(summary: SceneSummary): string {
  * palette, and the canvas dimensions.
  */
 export function sceneDescription(summary: SceneSummary): string {
-  const { canvas, palette, planetCount, moonCount } = summary;
+  const { canvas, palette, planetCount, moonCount, hasAsteroidBelt = true } = summary;
 
   const planets =
-    planetCount === 0
-      ? 'no planets'
-      : `${planetCount} ${planetCount === 1 ? 'planet' : 'planets'}`;
+    planetCount === 0 ? 'no planets' : `${planetCount} ${planetCount === 1 ? 'planet' : 'planets'}`;
 
   const moons =
     planetCount === 0
@@ -51,9 +45,13 @@ export function sceneDescription(summary: SceneSummary): string {
         ? ', none with a moon'
         : `, ${moonCount} of which ${moonCount === 1 ? 'has' : 'have'} a moon`;
 
+  const ambient = hasAsteroidBelt
+    ? 'A starfield, a rotating asteroid belt and passing comets fill the background.'
+    : 'A starfield and passing comets fill the background.';
+
   return (
     `A ${canvas.width} by ${canvas.height} scene in the ${palette.name} palette. ` +
     `A central sun is orbited by ${planets}${moons}. ` +
-    `A starfield, a rotating asteroid belt and passing comets fill the background.`
+    ambient
   );
 }

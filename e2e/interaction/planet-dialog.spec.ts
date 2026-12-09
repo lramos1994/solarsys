@@ -29,15 +29,15 @@ function openButtonFor(page: Page, index: number) {
 }
 
 test.describe('planet dialog lifecycle (CX-020)', () => {
-  test('opening a dialog moves focus inside it and renders an isolated preview', async ({ page }) => {
+  test('opening a dialog moves focus inside it and renders an isolated preview', async ({
+    page,
+  }) => {
     await openButtonFor(page, 0).click();
 
     const dialog = dialogFor(page, 0);
     await expect(dialog).toBeVisible();
 
-    const focusInside = await dialog.evaluate((node) =>
-      node.contains(document.activeElement),
-    );
+    const focusInside = await dialog.evaluate((node) => node.contains(document.activeElement));
     expect(focusInside).toBe(true);
 
     await expect(dialog.locator('[data-role="planet-preview"] svg')).toHaveCount(1);
@@ -78,9 +78,7 @@ test.describe('planet dialog lifecycle (CX-020)', () => {
       await page.keyboard.press('Tab');
     }
 
-    const focusInside = await dialog.evaluate((node) =>
-      node.contains(document.activeElement),
-    );
+    const focusInside = await dialog.evaluate((node) => node.contains(document.activeElement));
     expect(focusInside).toBe(true);
   });
 
@@ -94,13 +92,17 @@ test.describe('planet dialog lifecycle (CX-020)', () => {
     ).toHaveCount(1);
   });
 
-  test('editing in the dialog updates both the scene and the isolated preview', async ({ page }) => {
+  test('editing in the dialog updates both the scene and the isolated preview', async ({
+    page,
+  }) => {
     await openButtonFor(page, 0).click();
     const dialog = dialogFor(page, 0);
     await expect(dialog).toBeVisible();
 
     const sceneBody = page.locator('#preview [data-role="planet-body"]').first();
-    const previewBody = dialog.locator('[data-role="planet-preview"] [data-role="planet-body"]').first();
+    const previewBody = dialog
+      .locator('[data-role="planet-preview"] [data-role="planet-body"]')
+      .first();
     const before = await sceneBody.getAttribute('r');
 
     const sizeInput = dialog.locator('[data-control="planetSize"]');
@@ -113,7 +115,9 @@ test.describe('planet dialog lifecycle (CX-020)', () => {
     await expect(previewBody).toHaveAttribute('r', '100');
   });
 
-  test('a rejected edit keeps the last valid scene and associates an inline error', async ({ page }) => {
+  test('a rejected edit keeps the last valid scene and associates an inline error', async ({
+    page,
+  }) => {
     await openButtonFor(page, 0).click();
     const dialog = dialogFor(page, 0);
     await expect(dialog).toBeVisible();
@@ -148,7 +152,9 @@ test.describe('planet dialog lifecycle (CX-020)', () => {
     await expect(dialogFor(page, 0).locator('[data-control="planetSize"]')).toHaveValue('4');
   });
 
-  test('removing the open planet closes its dialog and leaves no dangling state', async ({ page }) => {
+  test('removing the open planet closes its dialog and leaves no dangling state', async ({
+    page,
+  }) => {
     await openButtonFor(page, 0).click();
     const dialog = dialogFor(page, 0);
     await expect(dialog).toBeVisible();

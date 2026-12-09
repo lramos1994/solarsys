@@ -47,8 +47,6 @@ describe('seed-derived element identifiers', () => {
   });
 
   it('separates ids from different seeds', () => {
-    expect(createIdGenerator(42).next('planet')).not.toBe(
-      createIdGenerator(43).next('planet'),
-    );
+    expect(createIdGenerator(42).next('planet')).not.toBe(createIdGenerator(43).next('planet'));
   });
 });

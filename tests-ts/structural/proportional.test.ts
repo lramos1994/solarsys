@@ -26,9 +26,7 @@ function scene(input: RawSceneInput): string {
   const result = validateScene(input);
 
   if (!result.ok) {
-    throw new Error(
-      `expected valid input, got: ${result.errors.map((e) => e.message).join('; ')}`,
-    );
+    throw new Error(`expected valid input, got: ${result.errors.map((e) => e.message).join('; ')}`);
   }
 
   return generateScene(result.params, result.seed);
@@ -99,9 +97,7 @@ describe('CTL-014 orbital distance is proportional to the canvas', () => {
         input({
           canvasWidth: String(size),
           canvasHeight: String(size),
-          planets: [
-            { size: '6', distance: { mode: 'scalar', value: authored }, moon: false },
-          ],
+          planets: [{ size: '6', distance: { mode: 'scalar', value: authored }, moon: false }],
         }),
       );
 
@@ -281,9 +277,7 @@ describe('CTL-014 resizing the canvas rescales the composition', () => {
     ];
 
     const measure = (size: number) => {
-      const svg = scene(
-        input({ canvasWidth: String(size), canvasHeight: String(size), planets }),
-      );
+      const svg = scene(input({ canvasWidth: String(size), canvasHeight: String(size), planets }));
       const R = halfExtent(size, size);
 
       return {
@@ -339,9 +333,9 @@ describe('CTL-016 defaults reproduce the previously shipped composition', () => 
 
       // The 1e-9 slack absorbs float error in the scaled comparison; the
       // contract is still "within one shipped unit, rescaled".
-      expect(
-        Math.abs(planetRadius(svg) - SHIPPED[index]!.size * SCALE),
-      ).toBeLessThanOrEqual(1 * SCALE + 1e-9);
+      expect(Math.abs(planetRadius(svg) - SHIPPED[index]!.size * SCALE)).toBeLessThanOrEqual(
+        1 * SCALE + 1e-9,
+      );
       expect(
         Math.abs(orbitExtent(svg, 1000) - SHIPPED[index]!.distance * SCALE),
       ).toBeLessThanOrEqual(1 * SCALE + 1e-9);
