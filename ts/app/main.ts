@@ -1,3 +1,9 @@
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource/ibm-plex-mono/600.css';
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/500.css';
+import '@fontsource/ibm-plex-sans/600.css';
 import './styles.css';
 import {
   beltSummaryText,
@@ -82,15 +88,14 @@ export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INP
     `<aside class="controls-pane" data-role="instrument-controls" aria-label="Instrument configuration">` +
     `<header class="pane-heading">` +
     `<div class="pane-heading-top">` +
-    `<p class="eyebrow">SolarSys / Control deck</p>` +
+    `<h1>SolarSys</h1>` +
     `<nav class="pane-links" aria-label="Project links">` +
     `<a href="./architecture/">${icon('layers')}<span>Architecture</span></a>` +
     `<a href="https://github.com/lramos1994/solarsys" target="_blank" rel="noopener noreferrer">` +
     `${icon('code')}<span>GitHub</span></a>` +
     `</nav>` +
     `</div>` +
-    `<h1>Scene instruments</h1>` +
-    `<p>Calibrate the system, then observe the generated artefact.</p>` +
+    `<p class="pane-subtitle">SVG solar-system scene generator</p>` +
     `</header>` +
     `<form id="controls" novalidate>` +
     `${controlsMarkup(initial, { collapsed: collapsedPlanets })}</form>` +
@@ -99,7 +104,7 @@ export function mountApp(root: HTMLElement, initial: RawSceneInput = DEFAULT_INP
     `<section class="preview-pane" data-role="instrument-stage" aria-label="Observatory preview stage">` +
     `<header class="stage-heading">` +
     `<div class="stage-heading-copy">` +
-    `<p class="eyebrow">Live observatory</p><h2>Generated scene</h2>` +
+    `<h2>Scene preview</h2>` +
     `</div>` +
     `<div class="stage-actions" data-role="instrument-actions" aria-label="Scene actions">` +
     `<select data-preset="scene" aria-label="Scene preset">${scenePresetOptions}</select>` +
